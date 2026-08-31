@@ -1,0 +1,6 @@
+{
+  "name": "Gymflow",
+  "description": "Next-generation gym management, real-time access control, AI-powered coach blueprints, and athlete companion app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
