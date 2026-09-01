@@ -3,6 +3,7 @@ package com.example.repository
 import com.example.ai.GeminiGymService
 import com.example.auth.FirebaseAuthService
 import com.example.model.AccessEvent
+import com.example.model.AccessQrPass
 import com.example.model.EdgeSyncLog
 import com.example.model.Exercise
 import com.example.model.GymTenant
@@ -82,6 +83,29 @@ class GymRepository(
         )
     )
     val currentMembership: StateFlow<Membership> = _currentMembership.asStateFlow()
+
+    // Dynamic QR Access Pass stored in Firestore
+    private val _activeAccessPass = MutableStateFlow(
+        AccessQrPass(
+            passId = "pass_init_9f82",
+            gymId = "gym_abc_123",
+            userId = "user_marcus_789",
+            userName = "Marcus Wright",
+            membershipId = "mem_pro_99",
+            planName = "Pro Unlimited Member",
+            token = "GF-ACC-MARCUS-8921-4F2A",
+            qrPayload = "gymflow://facility-access?gymId=gym_abc_123&userId=user_marcus_789&token=GF-ACC-MARCUS-8921-4F2A&sec=849 203",
+            securityCode = "849 203",
+            status = "active",
+            facilityName = "Gymflow Centro · Torniquetes ZKTeco & Lobby",
+            generatedAt = "2026-08-31T08:00:00Z",
+            expiresAt = System.currentTimeMillis() + 86400000L,
+            rawTimestamp = System.currentTimeMillis(),
+            accessCount = 14,
+            isFirestoreSynced = true
+        )
+    )
+    val activeAccessPass: StateFlow<AccessQrPass> = _activeAccessPass.asStateFlow()
 
     // Users Directory (RN-11: Admin/Staff can see all, Member restricted)
     private val _usersList = MutableStateFlow(
@@ -375,6 +399,15 @@ class GymRepository(
                 firestoreRepo.observeTerminals(gymId).collect { cloudTerminals ->
                     if (cloudTerminals.isNotEmpty()) {
                         _terminalDevices.value = cloudTerminals
+                    }
+                }
+            }
+
+            // Real-time Access QR Pass for Active User
+            scope.launch {
+                firestoreRepo.observeAccessPass(gymId, _currentUser.value.userId).collect { cloudPass ->
+                    if (cloudPass != null) {
+                        _activeAccessPass.value = cloudPass
                     }
                 }
             }
@@ -769,5 +802,87 @@ class GymRepository(
         _syncLogs.update {
             listOf(log) + it.take(19)
         }
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // QR FACILITY ACCESS CODE OPERATIONS (Stored in Firestore)
+    // -----------------------------------------------------------------------------------------
+
+    suspend fun generateNewAccessQrPass(): AccessQrPass {
+        val user = _currentUser.value
+        val membership = _currentMembership.value
+        val gymId = _tenant.value.gymId
+
+        val newPass = if (firestoreRepo.isAvailable) {
+            firestoreRepo.generateAndStoreUniqueAccessPass(gymId, user, membership)
+        } else {
+            val uniquePassId = "pass_" + UUID.randomUUID().toString().take(8)
+            val randomHex = (1000..9999).random().toString() + "-" + (1000..9999).random().toString()
+            val token = "GF-ACC-${user.userId.take(6).uppercase()}-$randomHex"
+            val securityCode = "${(100..999).random()} ${(100..999).random()}"
+            val now = System.currentTimeMillis()
+            val formattedDate = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault()).format(Date())
+            val qrPayload = "gymflow://facility-access?gymId=$gymId&userId=${user.userId}&token=$token&passId=$uniquePassId&sec=$securityCode"
+
+            AccessQrPass(
+                passId = uniquePassId,
+                gymId = gymId,
+                userId = user.userId,
+                userName = user.fullName,
+                membershipId = membership.membershipId,
+                planName = membership.nombrePlan,
+                token = token,
+                qrPayload = qrPayload,
+                securityCode = securityCode,
+                status = "active",
+                facilityName = "Gymflow Centro · Torniquetes ZKTeco & Lobby",
+                generatedAt = formattedDate,
+                expiresAt = now + 86400000L,
+                rawTimestamp = now,
+                accessCount = 0,
+                isFirestoreSynced = false
+            )
+        }
+
+        _activeAccessPass.value = newPass
+        return newPass
+    }
+
+    suspend fun simulateTurnstileScanWithQrPass(): Result<AccessEvent> {
+        val currentPass = _activeAccessPass.value
+        val user = _currentUser.value
+        val gymId = _tenant.value.gymId
+
+        val result = if (firestoreRepo.isAvailable) {
+            firestoreRepo.recordTurnstileQrScan(gymId, currentPass, user)
+        } else {
+            val now = System.currentTimeMillis()
+            val timeStr = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+            val event = AccessEvent(
+                eventId = "evt_qr_" + UUID.randomUUID().toString().take(8),
+                gymId = gymId,
+                userId = user.userId,
+                userName = user.fullName,
+                userPhoto = user.fotoKey,
+                planName = currentPass.planName,
+                deviceId = "dev_turnstile_01",
+                deviceName = "Torniquete ZKTeco SpeedGate #1",
+                tipo = "entrada",
+                metodo = "qr",
+                estado = "permitido",
+                motivoDenegado = null,
+                eventoAt = timeStr,
+                rawTimestamp = now
+            )
+            _accessEvents.update { listOf(event) + it }
+            _activeAccessPass.update { it.copy(accessCount = it.accessCount + 1) }
+            Result.success(event)
+        }
+
+        if (result.isSuccess) {
+            _activeCheckInTime.value = System.currentTimeMillis()
+        }
+
+        return result
     }
 }

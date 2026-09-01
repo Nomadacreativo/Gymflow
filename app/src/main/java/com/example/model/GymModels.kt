@@ -151,3 +151,23 @@ data class EdgeSyncLog(
     val time: String,
     val isAck: Boolean
 )
+
+data class AccessQrPass(
+    val passId: String = "pass_" + UUID.randomUUID().toString().take(8),
+    val gymId: String = "gym_abc_123",
+    val userId: String = "user_carlos_001",
+    val userName: String = "Carlos Silva",
+    val membershipId: String = "mem_001",
+    val planName: String = "Monthly Unlimited Pro",
+    val token: String = "GF-ACC-" + UUID.randomUUID().toString().take(8).uppercase(),
+    val qrPayload: String = "",
+    val securityCode: String = "849 203",
+    val status: String = "active", // "active" | "used" | "expired" | "revoked"
+    val facilityName: String = "Gymflow Centro - Torniquete ZKTeco SpeedGate #1",
+    val generatedAt: String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault()).format(Date()),
+    val expiresAt: Long = System.currentTimeMillis() + (24 * 60 * 60 * 1000L), // 24 hours
+    val rawTimestamp: Long = System.currentTimeMillis(),
+    val accessCount: Int = 0,
+    val isFirestoreSynced: Boolean = true
+)
+

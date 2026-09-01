@@ -59,11 +59,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.model.AccessQrPass
 import com.example.model.GymUser
 import com.example.model.Membership
 import com.example.model.NutritionPlan
 import com.example.model.TrainingPlan
 import com.example.ui.GymflowUiState
+import com.example.ui.components.FacilityAccessQrCard
 import com.example.ui.theme.ElectricLime
 import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.GlassBorderSubtle
@@ -82,11 +84,14 @@ import com.example.ui.theme.TextSecondary
 fun DashboardScreen(
     user: GymUser,
     membership: Membership,
+    accessPass: AccessQrPass,
     trainingPlan: TrainingPlan,
     proposedPlan: TrainingPlan?,
     nutritionPlan: NutritionPlan,
     uiState: GymflowUiState,
     onOpenQr: () -> Unit,
+    onRegenerateQr: () -> Unit = {},
+    onSimulateTurnstileScan: () -> Unit = {},
     onToggleCheckIn: () -> Unit,
     onReviewProposed: () -> Unit,
     onRegenerateNutrition: () -> Unit,
@@ -182,153 +187,17 @@ fun DashboardScreen(
         }
 
         // ACCESS PASS QR CARD (Frosted Glass Card)
+        // REAL-TIME FIRESTORE QR ACCESS PASS CARD
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("access_pass_card"),
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, GlassBorder),
-                colors = CardDefaults.cardColors(containerColor = GlassCardBackgroundDark)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    Color(0x33FFFFFF),
-                                    Color(0x0FFFFFFF),
-                                    Color(0x05FFFFFF)
-                                )
-                            )
-                        )
-                        .padding(20.dp)
-                ) {
-                    Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "PASE DE ACCESO DIGITAL",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 2.sp
-                                    ),
-                                    color = ElectricLime
-                                )
-                                Text(
-                                    text = "Listo para entrenar",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = TextPrimary
-                                )
-                            }
-
-                            // Pro Member Badge (Frosted Pill)
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(ElectricLime)
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = "SOCIO PRO",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.5.sp
-                                    ),
-                                    color = OnElectricLime
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        // QR Preview Box
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(110.dp)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(Color.White)
-                                    .border(2.dp, GlassHighlight, RoundedCornerShape(18.dp))
-                                    .clickable { onOpenQr() }
-                                    .padding(8.dp)
-                                    .testTag("qr_preview_box"),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Canvas(modifier = Modifier.size(94.dp)) {
-                                    val cellSize = size.width / 8f
-                                    // Top-left finder
-                                    drawRect(Color.Black, Offset(0f, 0f), Size(cellSize * 2.5f, cellSize * 2.5f))
-                                    drawRect(Color.White, Offset(cellSize * 0.4f, cellSize * 0.4f), Size(cellSize * 1.7f, cellSize * 1.7f))
-                                    drawRect(Color.Black, Offset(cellSize * 0.8f, cellSize * 0.8f), Size(cellSize * 0.9f, cellSize * 0.9f))
-
-                                    // Top-right finder
-                                    drawRect(Color.Black, Offset(size.width - cellSize * 2.5f, 0f), Size(cellSize * 2.5f, cellSize * 2.5f))
-                                    drawRect(Color.White, Offset(size.width - cellSize * 2.1f, cellSize * 0.4f), Size(cellSize * 1.7f, cellSize * 1.7f))
-                                    drawRect(Color.Black, Offset(size.width - cellSize * 1.7f, cellSize * 0.8f), Size(cellSize * 0.9f, cellSize * 0.9f))
-
-                                    // Bottom-left finder
-                                    drawRect(Color.Black, Offset(0f, size.height - cellSize * 2.5f), Size(cellSize * 2.5f, cellSize * 2.5f))
-                                    drawRect(Color.White, Offset(cellSize * 0.4f, size.height - cellSize * 2.1f), Size(cellSize * 1.7f, cellSize * 1.7f))
-                                    drawRect(Color.Black, Offset(cellSize * 0.8f, size.height - cellSize * 1.7f), Size(cellSize * 0.9f, cellSize * 0.9f))
-
-                                    // Interior dots
-                                    drawRect(Color.Black, Offset(cellSize * 3f, cellSize * 3f), Size(cellSize, cellSize))
-                                    drawRect(Color.Black, Offset(cellSize * 4.5f, cellSize * 3.5f), Size(cellSize, cellSize))
-                                    drawRect(Color.Black, Offset(cellSize * 3.5f, cellSize * 5f), Size(cellSize, cellSize))
-
-                                    // Animated scan line
-                                    val y = size.height * scanY
-                                    drawLine(
-                                        color = Color(0xFFC6FF00),
-                                        start = Offset(0f, y),
-                                        end = Offset(size.width, y),
-                                        strokeWidth = 4f
-                                    )
-                                }
-                            }
-
-                            Column(
-                                modifier = Modifier.weight(1f).padding(start = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ElectricLime, modifier = Modifier.size(16.dp))
-                                    Text("Próxima Renovación", style = MaterialTheme.typography.labelSmall, color = TextMuted)
-                                }
-                                Text("24 Oct, 2026", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = TextPrimary)
-                                Text("$149.00 / mes", style = MaterialTheme.typography.bodySmall, color = ElectricLime)
-
-                                OutlinedButton(
-                                    onClick = onOpenQr,
-                                    modifier = Modifier.fillMaxWidth().height(36.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, ElectricLime.copy(alpha = 0.5f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ElectricLime)
-                                ) {
-                                    Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Ampliar QR", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            FacilityAccessQrCard(
+                user = user,
+                membership = membership,
+                accessPass = accessPass,
+                isGenerating = uiState.isGeneratingQr,
+                onRegenerateQr = onRegenerateQr,
+                onSimulateTurnstileScan = onSimulateTurnstileScan,
+                onOpenFullscreen = onOpenQr
+            )
         }
 
         // ACTIVE WORKOUT TIMER (Frosted Glass Container)

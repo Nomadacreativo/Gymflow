@@ -79,6 +79,7 @@ fun GymflowApp(viewModel: GymflowViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val currentUser by viewModel.currentUser.collectAsState()
     val currentMembership by viewModel.currentMembership.collectAsState()
+    val activeAccessPass by viewModel.activeAccessPass.collectAsState()
     val accessEvents by viewModel.filteredAccessEvents.collectAsState()
     val allAthletes by viewModel.filteredAthletes.collectAsState()
     val trainingPlan by viewModel.currentTrainingPlan.collectAsState()
@@ -142,11 +143,14 @@ fun GymflowApp(viewModel: GymflowViewModel) {
                             DashboardScreen(
                                 user = currentUser,
                                 membership = currentMembership,
+                                accessPass = activeAccessPass,
                                 trainingPlan = trainingPlan,
                                 proposedPlan = proposedPlan,
                                 nutritionPlan = nutritionPlan,
                                 uiState = uiState,
                                 onOpenQr = { viewModel.setShowQrFullscreen(true) },
+                                onRegenerateQr = { viewModel.generateNewAccessQrPass() },
+                                onSimulateTurnstileScan = { viewModel.simulateTurnstileQrScan() },
                                 onToggleCheckIn = { viewModel.toggleWorkoutCheckIn() },
                                 onReviewProposed = { viewModel.setShowProposedRoutineDialog(true) },
                                 onRegenerateNutrition = { viewModel.regenerateNutritionDirective() }
@@ -238,6 +242,10 @@ fun GymflowApp(viewModel: GymflowViewModel) {
                 QrFullscreenDialog(
                     user = currentUser,
                     membership = currentMembership,
+                    accessPass = activeAccessPass,
+                    isGenerating = uiState.isGeneratingQr,
+                    onRegenerateQr = { viewModel.generateNewAccessQrPass() },
+                    onSimulateTurnstileScan = { viewModel.simulateTurnstileQrScan() },
                     onDismiss = { viewModel.setShowQrFullscreen(false) }
                 )
             }

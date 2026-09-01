@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.model.AccessEvent
+import com.example.model.AccessQrPass
 import com.example.model.Exercise
 import com.example.model.GymUser
 import com.example.model.UserRole
@@ -37,6 +38,7 @@ data class GymflowUiState(
     val searchQuery: String = "",
     val coachSearchQuery: String = "",
     val isGeneratingAi: Boolean = false,
+    val isGeneratingQr: Boolean = false,
     val showManualEntryDialog: Boolean = false,
     val showAddMovementDialog: Boolean = false,
     val showRoleSwitcherDialog: Boolean = false,
@@ -53,6 +55,7 @@ class GymflowViewModel(
     val tenant = repository.tenant
     val currentUser = repository.currentUser
     val currentMembership = repository.currentMembership
+    val activeAccessPass = repository.activeAccessPass
     val usersList = repository.usersList
     val accessEvents = repository.accessEvents
     val currentTrainingPlan = repository.currentTrainingPlan
@@ -434,6 +437,41 @@ class GymflowViewModel(
 
     fun setShowQrFullscreen(show: Boolean) {
         _uiState.update { it.copy(showQrFullscreen = show) }
+    }
+
+    fun generateNewAccessQrPass() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGeneratingQr = true) }
+            val newPass = repository.generateNewAccessQrPass()
+            _uiState.update {
+                it.copy(
+                    isGeneratingQr = false,
+                    feedbackMessage = "Nuevo pase QR generado y sincronizado en Firestore (${newPass.token})",
+                    isFeedbackSuccess = true
+                )
+            }
+        }
+    }
+
+    fun simulateTurnstileQrScan() {
+        viewModelScope.launch {
+            val result = repository.simulateTurnstileScanWithQrPass()
+            if (result.isSuccess) {
+                _uiState.update {
+                    it.copy(
+                        feedbackMessage = "Acceso QR validado en Torniquete ZKTeco SpeedGate #1",
+                        isFeedbackSuccess = true
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        feedbackMessage = "Error al validar QR en torniquete: ${result.exceptionOrNull()?.message}",
+                        isFeedbackSuccess = false
+                    )
+                }
+            }
+        }
     }
 }
 
