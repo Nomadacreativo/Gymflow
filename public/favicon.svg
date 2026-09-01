@@ -1,4 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="28" fill="#1a0046"/>
-  <path d="M55 18 L30 52 L48 52 L45 82 L70 48 L52 48 Z" fill="#c3f400" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#aef037"/>
+      <stop offset="100%" stop-color="#9de62e"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded Squircle Base -->
+  <rect width="512" height="512" rx="130" ry="130" fill="url(#bgGrad)"/>
+  
+  <!-- "wi" Stylized Wave Monogram in Deep Purple -->
+  <g fill="#2b0068">
+    <!-- Fluid W-I stroke path -->
+    <path d="M 125 142
+             C 142 142, 162 158, 168 182
+             L 182 322
+             C 186 358, 206 392, 242 392
+             C 278 392, 298 358, 302 322
+             L 306 244
+             C 309 202, 334 168, 372 168
+             C 410 168, 432 202, 432 248
+             L 432 376
+             C 432 396, 420 408, 400 408
+             C 380 408, 368 396, 368 376
+             L 368 252
+             C 368 226, 356 210, 338 210
+             C 320 210, 308 226, 306 252
+             L 302 330
+             C 294 394, 256 434, 202 434
+             C 148 434, 122 388, 118 334
+             L 104 182
+             C 102 158, 110 142, 125 142 Z" 
+          stroke="#2b0068" 
+          stroke-width="12" 
+          stroke-linejoin="round" 
+          stroke-linecap="round"/>
+
+    <!-- Distinct "i" dot -->
+    <circle cx="392" cy="186" r="34"/>
+  </g>
 </svg>

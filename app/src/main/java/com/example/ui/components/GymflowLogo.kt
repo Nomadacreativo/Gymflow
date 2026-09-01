@@ -1,52 +1,71 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ui.theme.ElectricLime
 
 /**
+ * Official FLOW Logotype Composable based directly on the official brand artwork "Logo Gymflow 4.png".
+ * Renders the geometric "FLOW" wordmark with the rounded 'F', curved 'L', split-stencil 'O', and wave 'W' with energy dot.
+ */
+@Composable
+fun FlowBrandLogo(
+    modifier: Modifier = Modifier,
+    height: Dp = 38.dp,
+    tint: Color = ElectricLime
+) {
+    val aspectRatio = 3.3f
+    val width = height * aspectRatio
+
+    Box(
+        modifier = modifier
+            .width(width)
+            .height(height),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(width, height)) {
+            drawFlowOfficialWordmark(
+                offsetX = 0f,
+                offsetY = 0f,
+                width = size.width,
+                height = size.height,
+                fillColor = tint
+            )
+        }
+    }
+}
+
+/**
  * Official Gymflow Logo - Vertical Version (for Hero, Login Screen, Splash & Modal Dialogs)
- * Consists of "GYM" (outlined geometric white font) on top, and "FLOW" (solid electric lime font) on bottom,
- * followed by the official slogan "Tu gimnasio, en tu bolsillo".
  */
 @Composable
 fun GymflowVerticalLogo(
@@ -60,41 +79,13 @@ fun GymflowVerticalLogo(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Vertical Logo Canvas rendering the exact geometric letters
-        Box(
-            modifier = Modifier
-                .width((240 * scale).dp)
-                .height((116 * scale).dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Canvas(modifier = Modifier.size((240 * scale).dp, (116 * scale).dp)) {
-                val w = size.width
-                val h = size.height
-                val rowHeight = h * 0.48f
-
-                // --- ROW 1: "GYM" (Outlined White) ---
-                drawGymWordOutlined(
-                    offsetX = 0f,
-                    offsetY = 0f,
-                    width = w,
-                    height = rowHeight,
-                    strokeColor = Color.White,
-                    strokeWidth = 3.5f * scale
-                )
-
-                // --- ROW 2: "FLOW" (Solid Electric Lime) ---
-                drawFlowWordSolid(
-                    offsetX = 0f,
-                    offsetY = h * 0.52f,
-                    width = w,
-                    height = rowHeight,
-                    fillColor = ElectricLime
-                )
-            }
-        }
+        FlowBrandLogo(
+            height = (48 * scale).dp,
+            modifier = Modifier.padding(horizontal = (8 * scale).dp)
+        )
 
         if (showSlogan) {
-            Spacer(modifier = Modifier.height((18 * scale).dp))
+            Spacer(modifier = Modifier.height((14 * scale).dp))
             Text(
                 text = slogan,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -110,275 +101,305 @@ fun GymflowVerticalLogo(
 
 /**
  * Official Gymflow Logo - Horizontal Version (for TopBar, Headers, Nav, Wide Cards)
- * Consists of "GYM" (outlined white font) on the left and "FLOW" (solid electric lime font) on the right.
  */
 @Composable
 fun GymflowHorizontalLogo(
     modifier: Modifier = Modifier,
-    height: Dp = 32.dp
+    height: Dp = 28.dp,
+    tint: Color = ElectricLime
 ) {
-    val width = height * 3.6f
-    Box(
-        modifier = modifier
-            .width(width)
-            .height(height),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Canvas(modifier = Modifier.size(width, height)) {
-            val w = size.width
-            val h = size.height
-            val halfW = w * 0.48f
-
-            // Left Part: "GYM" outlined white
-            drawGymWordOutlined(
-                offsetX = 0f,
-                offsetY = h * 0.05f,
-                width = halfW,
-                height = h * 0.9f,
-                strokeColor = Color.White,
-                strokeWidth = 2.4f
-            )
-
-            // Right Part: "FLOW" solid electric lime
-            drawFlowWordSolid(
-                offsetX = w * 0.50f,
-                offsetY = h * 0.05f,
-                width = w * 0.50f,
-                height = h * 0.9f,
-                fillColor = ElectricLime
-            )
-        }
-    }
-}
-
-// -------------------------------------------------------------------------------------------------
-// Vector Drawing Helper Functions for Geometric Typography
-// -------------------------------------------------------------------------------------------------
-
-private fun DrawScope.drawGymWordOutlined(
-    offsetX: Float,
-    offsetY: Float,
-    width: Float,
-    height: Float,
-    strokeColor: Color,
-    strokeWidth: Float
-) {
-    val stroke = Stroke(
-        width = strokeWidth,
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round
+    FlowBrandLogo(
+        modifier = modifier,
+        height = height,
+        tint = tint
     )
-
-    val letterW = width * 0.30f
-    val gap = width * 0.05f
-
-    // --- Letter 'G' ---
-    val gX = offsetX
-    val gPath = Path().apply {
-        val corner = height * 0.35f
-        moveTo(gX + letterW, offsetY + corner)
-        // Top curve
-        arcTo(
-            rect = Rect(gX, offsetY, gX + letterW, offsetY + height * 0.7f),
-            startAngleDegrees = 0f,
-            sweepAngleDegrees = -180f,
-            forceMoveTo = false
-        )
-        // Left down
-        lineTo(gX, offsetY + height - corner)
-        // Bottom curve
-        arcTo(
-            rect = Rect(gX, offsetY + height * 0.3f, gX + letterW, offsetY + height),
-            startAngleDegrees = 180f,
-            sweepAngleDegrees = -180f,
-            forceMoveTo = false
-        )
-        // Right up to middle
-        lineTo(gX + letterW, offsetY + height * 0.52f)
-        // Inward bar
-        lineTo(gX + letterW * 0.48f, offsetY + height * 0.52f)
-    }
-    drawPath(path = gPath, color = strokeColor, style = stroke)
-
-    // --- Letter 'Y' ---
-    val yX = offsetX + letterW + gap
-    val yPath = Path().apply {
-        // Left arm
-        moveTo(yX + letterW * 0.15f, offsetY)
-        cubicTo(
-            yX + letterW * 0.15f, offsetY + height * 0.35f,
-            yX + letterW * 0.35f, offsetY + height * 0.50f,
-            yX + letterW * 0.50f, offsetY + height * 0.55f
-        )
-        // Right arm
-        moveTo(yX + letterW * 0.85f, offsetY)
-        cubicTo(
-            yX + letterW * 0.85f, offsetY + height * 0.35f,
-            yX + letterW * 0.65f, offsetY + height * 0.50f,
-            yX + letterW * 0.50f, offsetY + height * 0.55f
-        )
-        // Central stem
-        lineTo(yX + letterW * 0.50f, offsetY + height)
-    }
-    drawPath(path = yPath, color = strokeColor, style = stroke)
-
-    // --- Letter 'M' ---
-    val mX = offsetX + (letterW + gap) * 2
-    val mPath = Path().apply {
-        // Left leg
-        moveTo(mX + letterW * 0.08f, offsetY + height)
-        lineTo(mX + letterW * 0.08f, offsetY + height * 0.32f)
-        // First arch
-        arcTo(
-            rect = Rect(mX + letterW * 0.08f, offsetY, mX + letterW * 0.54f, offsetY + height * 0.64f),
-            startAngleDegrees = 180f,
-            sweepAngleDegrees = 180f,
-            forceMoveTo = false
-        )
-        // Middle leg
-        lineTo(mX + letterW * 0.54f, offsetY + height)
-        // Second arch
-        moveTo(mX + letterW * 0.54f, offsetY + height * 0.32f)
-        arcTo(
-            rect = Rect(mX + letterW * 0.54f, offsetY, mX + letterW, offsetY + height * 0.64f),
-            startAngleDegrees = 180f,
-            sweepAngleDegrees = 180f,
-            forceMoveTo = false
-        )
-        // Right leg
-        lineTo(mX + letterW, offsetY + height)
-    }
-    drawPath(path = mPath, color = strokeColor, style = stroke)
 }
 
-private fun DrawScope.drawFlowWordSolid(
+// -------------------------------------------------------------------------------------------------
+// Vector Drawing Implementation matching "Logo Gymflow 4.png"
+// -------------------------------------------------------------------------------------------------
+
+private fun DrawScope.drawFlowOfficialWordmark(
     offsetX: Float,
     offsetY: Float,
     width: Float,
     height: Float,
     fillColor: Color
 ) {
-    val letterW = width * 0.22f
-    val gap = width * 0.035f
+    val totalW = width
+    val totalH = height
 
-    // --- Letter 'F' ---
+    // Letter bounds relative to total width
+    val fWidth = totalW * 0.24f
+    val lWidth = totalW * 0.20f
+    val oWidth = totalW * 0.22f
+    val wWidth = totalW * 0.28f
+
+    val gapFL = totalW * 0.02f
+    val gapLO = totalW * 0.02f
+    val gapOW = totalW * 0.02f
+
+    // 1. --- LETTER 'F' ---
+    // Solid thick F with rounded top-left corner
     val fX = offsetX
     val fPath = Path().apply {
-        val corner = height * 0.28f
-        // Top rounded bar
-        moveTo(fX, offsetY + height)
-        lineTo(fX, offsetY + corner)
+        val radius = totalH * 0.35f
+        moveTo(fX, offsetY + totalH)
+        lineTo(fX, offsetY + radius)
+        // Top-left round corner
         arcTo(
-            rect = Rect(fX, offsetY, fX + corner * 2, offsetY + corner * 2),
+            rect = Rect(fX, offsetY, fX + radius * 2, offsetY + radius * 2),
             startAngleDegrees = 180f,
             sweepAngleDegrees = 90f,
             forceMoveTo = false
         )
-        lineTo(fX + letterW, offsetY)
-        lineTo(fX + letterW, offsetY + height * 0.22f)
-        lineTo(fX + letterW * 0.42f, offsetY + height * 0.22f)
-        lineTo(fX + letterW * 0.42f, offsetY + height * 0.44f)
-        lineTo(fX + letterW * 0.90f, offsetY + height * 0.44f)
-        lineTo(fX + letterW * 0.90f, offsetY + height * 0.64f)
-        lineTo(fX + letterW * 0.42f, offsetY + height * 0.64f)
-        lineTo(fX + letterW * 0.42f, offsetY + height)
+        // Top bar
+        lineTo(fX + fWidth, offsetY)
+        lineTo(fX + fWidth, offsetY + totalH * 0.24f)
+        lineTo(fX + fWidth * 0.38f, offsetY + totalH * 0.24f)
+        // Gap to middle bar
+        lineTo(fX + fWidth * 0.38f, offsetY + totalH * 0.44f)
+        lineTo(fX + fWidth * 0.92f, offsetY + totalH * 0.44f)
+        lineTo(fX + fWidth * 0.92f, offsetY + totalH * 0.68f)
+        lineTo(fX + fWidth * 0.38f, offsetY + totalH * 0.68f)
+        // Stem to bottom
+        lineTo(fX + fWidth * 0.38f, offsetY + totalH)
         close()
     }
     drawPath(path = fPath, color = fillColor, style = Fill)
 
-    // --- Letter 'L' ---
-    val lX = offsetX + letterW + gap
+    // 2. --- LETTER 'L' ---
+    // Thick L with rounded bottom-left corner
+    val lX = fX + fWidth + gapFL
     val lPath = Path().apply {
-        val corner = height * 0.28f
+        val radius = totalH * 0.35f
         moveTo(lX, offsetY)
-        lineTo(lX + letterW * 0.42f, offsetY)
-        lineTo(lX + letterW * 0.42f, offsetY + height - corner)
+        lineTo(lX + lWidth * 0.38f, offsetY)
+        lineTo(lX + lWidth * 0.38f, offsetY + totalH - radius)
+        // Bottom-left curve
         arcTo(
-            rect = Rect(lX + letterW * 0.42f - corner, offsetY + height - corner * 2, lX + letterW * 0.42f + corner, offsetY + height),
+            rect = Rect(
+                lX,
+                offsetY + totalH - radius * 2,
+                lX + radius * 2,
+                offsetY + totalH
+            ),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false
+        )
+        lineTo(lX, offsetY)
+        close()
+    }
+    val lFull = Path().apply {
+        val radius = totalH * 0.35f
+        moveTo(lX, offsetY)
+        lineTo(lX + lWidth * 0.38f, offsetY)
+        lineTo(lX + lWidth * 0.38f, offsetY + totalH * 0.76f)
+        lineTo(lX + lWidth, offsetY + totalH * 0.76f)
+        lineTo(lX + lWidth, offsetY + totalH)
+        lineTo(lX + radius, offsetY + totalH)
+        arcTo(
+            rect = Rect(lX, offsetY + totalH - radius * 2, lX + radius * 2, offsetY + totalH),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false
+        )
+        lineTo(lX, offsetY)
+        close()
+    }
+    drawPath(path = lFull, color = fillColor, style = Fill)
+
+    // 3. --- LETTER 'O' ---
+    // Stencil split-capsule: Left half and Right half
+    val oX = lX + lWidth + gapLO
+    val splitGap = totalW * 0.015f
+    val halfOWidth = (oWidth - splitGap) / 2f
+    val oOuterR = totalH * 0.35f
+    val oInnerR = totalH * 0.18f
+
+    // Left Half of 'O'
+    val oLeft = Path().apply {
+        moveTo(oX + halfOWidth, offsetY)
+        lineTo(oX + oOuterR, offsetY)
+        arcTo(
+            rect = Rect(oX, offsetY, oX + oOuterR * 2, offsetY + oOuterR * 2),
+            startAngleDegrees = 270f,
+            sweepAngleDegrees = -90f,
+            forceMoveTo = false
+        )
+        lineTo(oX, offsetY + totalH - oOuterR)
+        arcTo(
+            rect = Rect(oX, offsetY + totalH - oOuterR * 2, oX + oOuterR * 2, offsetY + totalH),
             startAngleDegrees = 180f,
             sweepAngleDegrees = -90f,
             forceMoveTo = false
         )
-        lineTo(lX + letterW, offsetY + height)
-        lineTo(lX + letterW, offsetY + height - height * 0.22f)
-        lineTo(lX + letterW * 0.42f, offsetY + height - height * 0.22f)
-        lineTo(lX, offsetY + height)
-        close()
-    }
-    // Simple robust L shape
-    val lPathClean = Path().apply {
-        moveTo(lX, offsetY)
-        lineTo(lX + letterW * 0.40f, offsetY)
-        lineTo(lX + letterW * 0.40f, offsetY + height * 0.76f)
-        lineTo(lX + letterW, offsetY + height * 0.76f)
-        lineTo(lX + letterW, offsetY + height)
-        lineTo(lX, offsetY + height)
-        close()
-    }
-    drawPath(path = lPathClean, color = fillColor, style = Fill)
-
-    // --- Letter 'O' (Split pill shape) ---
-    val oX = offsetX + (letterW + gap) * 2
-    val oHalfW = (letterW - gap * 0.4f) / 2f
-
-    // Left half
-    val oLeft = Path().apply {
-        val r = CornerRadius(oHalfW, oHalfW)
-        addRoundRect(
-            RoundRect(
-                left = oX,
-                top = offsetY,
-                right = oX + oHalfW,
-                bottom = offsetY + height,
-                topLeftCornerRadius = r,
-                bottomLeftCornerRadius = r,
-                topRightCornerRadius = CornerRadius.Zero,
-                bottomRightCornerRadius = CornerRadius.Zero
-            )
+        lineTo(oX + halfOWidth, offsetY + totalH)
+        lineTo(oX + halfOWidth, offsetY + totalH * 0.76f)
+        lineTo(oX + halfOWidth - oInnerR, offsetY + totalH * 0.76f)
+        arcTo(
+            rect = Rect(
+                oX + halfOWidth - oInnerR * 2,
+                offsetY + totalH * 0.24f,
+                oX + halfOWidth,
+                offsetY + totalH * 0.76f
+            ),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false
         )
+        lineTo(oX + halfOWidth, offsetY + totalH * 0.24f)
+        close()
     }
     drawPath(path = oLeft, color = fillColor, style = Fill)
 
-    // Right half
+    // Right Half of 'O'
+    val oRightX = oX + halfOWidth + splitGap
     val oRight = Path().apply {
-        val r = CornerRadius(oHalfW, oHalfW)
-        addRoundRect(
-            RoundRect(
-                left = oX + oHalfW + gap * 0.4f,
-                top = offsetY,
-                right = oX + letterW,
-                bottom = offsetY + height,
-                topLeftCornerRadius = CornerRadius.Zero,
-                bottomLeftCornerRadius = CornerRadius.Zero,
-                topRightCornerRadius = r,
-                bottomRightCornerRadius = r
-            )
+        moveTo(oRightX, offsetY)
+        lineTo(oRightX + halfOWidth - oOuterR, offsetY)
+        arcTo(
+            rect = Rect(
+                oRightX + halfOWidth - oOuterR * 2,
+                offsetY,
+                oRightX + halfOWidth,
+                offsetY + oOuterR * 2
+            ),
+            startAngleDegrees = 270f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false
         )
+        lineTo(oRightX + halfOWidth, offsetY + totalH - oOuterR)
+        arcTo(
+            rect = Rect(
+                oRightX + halfOWidth - oOuterR * 2,
+                offsetY + totalH - oOuterR * 2,
+                oRightX + halfOWidth,
+                offsetY + totalH
+            ),
+            startAngleDegrees = 0f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false
+        )
+        lineTo(oRightX, offsetY + totalH)
+        lineTo(oRightX, offsetY + totalH * 0.76f)
+        lineTo(oRightX + oInnerR, offsetY + totalH * 0.76f)
+        arcTo(
+            rect = Rect(
+                oRightX,
+                offsetY + totalH * 0.24f,
+                oRightX + oInnerR * 2,
+                offsetY + totalH * 0.76f
+            ),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = -90f,
+            forceMoveTo = false
+        )
+        lineTo(oRightX, offsetY + totalH * 0.24f)
+        close()
     }
     drawPath(path = oRight, color = fillColor, style = Fill)
 
-    // --- Letter 'W' & Dot ---
-    val wX = offsetX + (letterW + gap) * 3
+    // 4. --- LETTER 'W' (Fluid wave monogram) ---
+    val wX = oRightX + halfOWidth + gapOW
     val wPath = Path().apply {
-        moveTo(wX, offsetY)
-        lineTo(wX + letterW * 0.26f, offsetY)
-        lineTo(wX + letterW * 0.36f, offsetY + height * 0.68f)
-        lineTo(wX + letterW * 0.50f, offsetY + height * 0.28f)
-        lineTo(wX + letterW * 0.64f, offsetY + height * 0.68f)
-        lineTo(wX + letterW * 0.74f, offsetY)
-        lineTo(wX + letterW, offsetY)
-        lineTo(wX + letterW * 0.78f, offsetY + height)
-        lineTo(wX + letterW * 0.50f, offsetY + height * 0.46f)
-        lineTo(wX + letterW * 0.22f, offsetY + height)
+        // Fluid continuous path matching the logo's wave
+        moveTo(wX, offsetY + totalH * 0.05f)
+        cubicTo(
+            wX + wWidth * 0.05f, offsetY + totalH * 0.05f,
+            wX + wWidth * 0.14f, offsetY + totalH * 0.25f,
+            wX + wWidth * 0.17f, offsetY + totalH * 0.65f
+        )
+        cubicTo(
+            wX + wWidth * 0.19f, offsetY + totalH * 0.95f,
+            wX + wWidth * 0.38f, offsetY + totalH * 0.95f,
+            wX + wWidth * 0.44f, offsetY + totalH * 0.60f
+        )
+        cubicTo(
+            wX + wWidth * 0.48f, offsetY + totalH * 0.25f,
+            wX + wWidth * 0.60f, offsetY + totalH * 0.05f,
+            wX + wWidth * 0.74f, offsetY + totalH * 0.25f
+        )
+        cubicTo(
+            wX + wWidth * 0.82f, offsetY + totalH * 0.40f,
+            wX + wWidth * 0.88f, offsetY + totalH * 0.65f,
+            wX + wWidth * 0.88f, offsetY + totalH * 0.75f
+        )
+        // Thickness return loop
+        lineTo(wX + wWidth * 0.72f, offsetY + totalH * 0.75f)
+        cubicTo(
+            wX + wWidth * 0.72f, offsetY + totalH * 0.50f,
+            wX + wWidth * 0.66f, offsetY + totalH * 0.35f,
+            wX + wWidth * 0.58f, offsetY + totalH * 0.35f
+        )
+        cubicTo(
+            wX + wWidth * 0.50f, offsetY + totalH * 0.35f,
+            wX + wWidth * 0.44f, offsetY + totalH * 0.65f,
+            wX + wWidth * 0.40f, offsetY + totalH * 0.98f
+        )
+        cubicTo(
+            wX + wWidth * 0.35f, offsetY + totalH * 1.15f,
+            wX + wWidth * 0.10f, offsetY + totalH * 1.15f,
+            wX + wWidth * 0.05f, offsetY + totalH * 0.75f
+        )
+        lineTo(wX, offsetY + totalH * 0.05f)
         close()
     }
-    drawPath(path = wPath, color = fillColor, style = Fill)
+    
+    // Draw robust wave 'W'
+    val wavePath = Path().apply {
+        val wStemW = totalH * 0.22f
+        val halfStem = wStemW / 2f
+        
+        moveTo(wX, offsetY + totalH * 0.04f)
+        lineTo(wX + wStemW * 0.9f, offsetY + totalH * 0.04f)
+        cubicTo(
+            wX + wStemW * 0.9f, offsetY + totalH * 0.45f,
+            wX + wWidth * 0.22f, offsetY + totalH * 0.98f,
+            wX + wWidth * 0.36f, offsetY + totalH * 0.98f
+        )
+        cubicTo(
+            wX + wWidth * 0.48f, offsetY + totalH * 0.98f,
+            wX + wWidth * 0.50f, offsetY + totalH * 0.45f,
+            wX + wWidth * 0.58f, offsetY + totalH * 0.15f
+        )
+        cubicTo(
+            wX + wWidth * 0.64f, offsetY + totalH * 0.04f,
+            wX + wWidth * 0.74f, offsetY + totalH * 0.04f,
+            wX + wWidth * 0.80f, offsetY + totalH * 0.20f
+        )
+        lineTo(wX + wWidth * 0.95f, offsetY + totalH * 0.68f)
+        lineTo(wX + wWidth * 0.80f, offsetY + totalH * 0.75f)
+        lineTo(wX + wWidth * 0.70f, offsetY + totalH * 0.35f)
+        cubicTo(
+            wX + wWidth * 0.66f, offsetY + totalH * 0.24f,
+            wX + wWidth * 0.60f, offsetY + totalH * 0.24f,
+            wX + wWidth * 0.56f, offsetY + totalH * 0.42f
+        )
+        cubicTo(
+            wX + wWidth * 0.48f, offsetY + totalH * 0.80f,
+            wX + wWidth * 0.42f, offsetY + totalH * 1.05f,
+            wX + wWidth * 0.30f, offsetY + totalH * 1.05f
+        )
+        cubicTo(
+            wX + wWidth * 0.16f, offsetY + totalH * 1.05f,
+            wX + wWidth * 0.06f, offsetY + totalH * 0.65f,
+            wX, offsetY + totalH * 0.04f
+        )
+        close()
+    }
+    drawPath(path = wavePath, color = fillColor, style = Fill)
 
-    // Energy Dot above top-right of 'W'
-    val dotRadius = letterW * 0.12f
+    // 5. --- ENERGY DOT ---
+    // Circular dot positioned right above the top-right arm of W
+    val dotRadius = totalH * 0.12f
+    val dotCenterX = wX + wWidth * 0.90f
+    val dotCenterY = offsetY + totalH * 0.12f
+
     drawCircle(
         color = fillColor,
         radius = dotRadius,
-        center = Offset(wX + letterW + dotRadius * 0.8f, offsetY + dotRadius * 1.2f)
+        center = Offset(dotCenterX, dotCenterY)
     )
 }

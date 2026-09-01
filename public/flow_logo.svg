@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 180" width="100%" height="100%">
+  <!-- FLOW Brand Logotype -->
+  <g fill="#AEF037">
+    <!-- Letter F: Rounded top-left corner, thick horizontal bars -->
+    <path d="M 20 170 L 20 60 C 20 34 40 14 66 14 L 160 14 L 160 56 L 68 56 C 65 56 62 59 62 62 L 62 86 L 152 86 L 152 128 L 62 128 L 62 170 Z" />
+
+    <!-- Letter L: Rounded bottom-left corner -->
+    <path d="M 175 14 L 218 14 L 218 126 C 218 129 221 132 224 132 L 298 132 L 298 170 L 220 170 C 195 170 175 150 175 125 Z" />
+
+    <!-- Letter O Left Half: Split capsule stencil -->
+    <path d="M 310 14 L 348 14 L 348 170 L 310 170 C 285 170 265 150 265 125 L 265 59 C 265 34 285 14 310 14 Z M 310 56 C 302 56 295 63 295 71 L 295 113 C 295 121 302 128 310 128 L 348 128 L 348 56 Z" />
+
+    <!-- Letter O Right Half: Split capsule stencil -->
+    <path d="M 360 14 L 398 14 C 423 14 443 34 443 59 L 443 125 C 443 150 423 170 398 170 L 360 170 Z M 360 56 L 398 56 C 406 56 413 63 413 71 L 413 113 C 413 121 406 128 398 128 L 360 128 Z" />
+
+    <!-- Letter W: Continuous smooth fluid wave -->
+    <path d="M 452 20 C 462 20 472 28 476 42 L 484 116 C 486 134 498 150 516 150 C 534 150 546 134 548 116 L 550 75 C 552 55 565 38 584 38 C 603 38 614 55 614 78 L 614 140 C 614 150 608 156 598 156 C 588 156 582 150 582 140 L 582 80 C 582 68 576 60 567 60 C 558 60 552 68 551 81 L 548 122 C 544 152 525 170 498 170 C 471 170 457 148 455 121 L 446 42 C 444 28 447 20 452 20 Z" />
+
+    <!-- Energy Dot on top right of W -->
+    <circle cx="595" cy="34" r="16" />
+  </g>
+</svg>

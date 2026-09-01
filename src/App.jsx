@@ -85,16 +85,15 @@ export default function App() {
       {/* Top Cyber Navigation Bar */}
       <header className="sticky top-0 z-50 glass-panel border-b border-white/10 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#c3f400] flex items-center justify-center text-[#140039] shadow-glow-lime">
-              <Zap className="w-6 h-6 fill-current" />
-            </div>
-            <div>
-              <span className="font-audiowide text-2xl tracking-wider text-white">GYMFLOW</span>
-              <span className="ml-2 text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-[#c3f400]/20 text-[#c3f400] border border-[#c3f400]/40">
-                PRO v1.0
-              </span>
-            </div>
+          <div className="flex items-center space-x-4">
+            <img 
+              src="/flow_logo.svg" 
+              alt="Gymflow Official Logo" 
+              className="h-9 w-auto object-contain"
+            />
+            <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-[#c3f400]/20 text-[#c3f400] border border-[#c3f400]/40">
+              PRO v1.0
+            </span>
           </div>
 
           <nav className="hidden md:flex items-center space-x-8">
@@ -400,10 +399,13 @@ export default function App() {
       {/* Footer */}
       <footer className="mt-auto border-t border-white/10 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-[#c4c9ac]/60">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-2">
-            <Zap className="w-4 h-4 text-[#c3f400]" />
-            <span className="font-audiowide text-white">GYMFLOW OS</span>
-            <span>— Kinetic Noir Architecture</span>
+          <div className="flex items-center space-x-3">
+            <img 
+              src="/flow_logo.svg" 
+              alt="Gymflow" 
+              className="h-6 w-auto object-contain"
+            />
+            <span className="text-white/60 font-mono text-[11px]">— Kinetic Noir Architecture</span>
           </div>
           <div>
             © {new Date().getFullYear()} Gymflow. Todos los derechos reservados.
