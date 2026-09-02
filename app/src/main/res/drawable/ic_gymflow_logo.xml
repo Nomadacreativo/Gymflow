@@ -1,39 +1,32 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="300dp"
-    android:height="100dp"
-    android:viewportWidth="600"
-    android:viewportHeight="200">
-    
-    <!-- Group for FLOW word in Electric Lime -->
-    <group android:name="flow_word">
-        <!-- Letter F: Solid with rounded top-left corner -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 40,200 L 40,65 C 40,38 62,16 90,16 L 190,16 L 190,62 L 95,62 C 92,62 90,64 90,67 L 90,95 L 180,95 L 180,140 L 90,140 L 90,200 Z"/>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
 
-        <!-- Letter L: Solid with rounded bottom-left corner -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 205,16 L 255,16 L 255,150 C 255,152 257,154 260,154 L 340,154 L 340,200 L 255,200 C 227,200 205,178 205,150 Z"/>
+    <!-- Fondo de esquinas redondeadas (Verde Lima) -->
+    <path
+        android:fillColor="#A6E445"
+        android:pathData="M18,4 h72 a14,14 0 0,1 14,14 v72 a14,14 0 0,1 -14,14 h-72 a14,14 0 0,1 -14,-14 v-72 a14,14 0 0,1 14,-14 z" />
 
-        <!-- Letter O Left Half: Capsule half -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 355,16 L 398,16 L 398,200 L 355,200 C 327,200 305,178 305,150 L 305,66 C 305,38 327,16 355,16 Z M 355,62 C 347,62 340,69 340,77 L 340,139 C 340,147 347,154 355,154 L 398,154 L 398,62 Z"/>
+    <!-- Trazo en forma de 'W' continua -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 28,33 
+                  C 29,48  32,67  40,70 
+                  C 47,73  48,55  54,50 
+                  C 60,45  61,70  69,70 
+                  C 77,70  81,58  85,50" />
 
-        <!-- Letter O Right Half: Capsule half -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 412,16 L 455,16 C 483,16 505,38 505,66 L 505,150 C 505,178 483,200 455,200 L 412,200 Z M 412,62 L 455,62 C 463,62 470,69 470,77 L 470,139 C 470,147 463,154 455,154 L 412,154 Z"/>
+    <!-- Círculo/Punto sobre la 'i' -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 82,38 
+                  a 6.5,6.5 0 1,0 13,0 
+                  a 6.5,6.5 0 1,0 -13,0" />
 
-        <!-- Letter W: Continuous rounded fluid wave -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 440,20 C 452,20 464,30 468,46 L 478,136 C 480,156 494,174 515,174 C 536,174 550,156 552,136 L 555,90 C 557,66 572,46 594,46 C 616,46 629,66 629,94 L 629,166 C 629,178 622,185 610,185 C 598,185 591,178 591,166 L 591,96 C 591,82 584,72 573,72 C 562,72 555,82 554,98 L 551,142 C 546,178 524,200 492,200 C 460,200 444,174 442,142 L 433,46 C 431,30 435,20 440,20 Z"/>
-
-        <!-- Dot over W -->
-        <path
-            android:fillColor="#AEF037"
-            android:pathData="M 605,36 m -20,0 a 20,20 0 1,0 40,0 a 20,20 0 1,0 -40,0"/>
-    </group>
 </vector>
