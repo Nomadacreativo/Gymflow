@@ -17,8 +17,12 @@ export default function Login({ onCancel }) {
     setSubmitting(true);
 
     try {
+      const redirectUrl = typeof window !== 'undefined' && window.location.origin
+        ? `${window.location.origin}/auth/callback`
+        : 'http://localhost:5173/auth/callback';
+
       const { error } = registering
-        ? await signUp(email, password)
+        ? await signUp(email, password, {}, redirectUrl)
         : await signIn(email, password);
 
       if (error) {
@@ -31,7 +35,7 @@ export default function Login({ onCancel }) {
       setIsSuccess(true);
       setMessage(
         registering
-          ? '¡Cuenta creada! Revisa tu correo si la confirmación de email está activada en Supabase.'
+          ? '¡Cuenta creada! Se ha enviado un correo con el enlace de confirmación para validar tu acceso.'
           : 'Sesión iniciada correctamente en Supabase.'
       );
     } catch (err) {

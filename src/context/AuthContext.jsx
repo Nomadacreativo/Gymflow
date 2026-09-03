@@ -46,12 +46,18 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  async function signUp(email, password, metadata = {}) {
+  async function signUp(email, password, metadata = {}, customRedirectUrl = null) {
+    const origin = typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'http://localhost:5173';
+    const redirectUrl = customRedirectUrl || `${origin}/auth/callback`;
+
     return await supabase.auth.signUp({
       email,
       password,
       options: {
         data: metadata,
+        emailRedirectTo: redirectUrl,
       },
     })
   }
