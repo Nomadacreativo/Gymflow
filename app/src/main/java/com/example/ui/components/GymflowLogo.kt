@@ -72,28 +72,42 @@ fun GymflowVerticalLogo(
     modifier: Modifier = Modifier,
     showSlogan: Boolean = true,
     slogan: String = "Tu gimnasio, en tu bolsillo",
-    scale: Float = 1.0f
+    scale: Float = 1.0f,
+    tint: Color = ElectricLime,
+    textColor: Color = Color(0xFFE2E2E8),
+    showBadge: Boolean = false
 ) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        if (showBadge) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_gymflow_logo),
+                contentDescription = "Gymflow Logo Badge",
+                modifier = Modifier
+                    .size((56 * scale).dp)
+                    .padding(bottom = (8 * scale).dp)
+            )
+        }
+
         FlowBrandLogo(
             height = (48 * scale).dp,
-            modifier = Modifier.padding(horizontal = (8 * scale).dp)
+            modifier = Modifier.padding(horizontal = (8 * scale).dp),
+            tint = tint
         )
 
         if (showSlogan) {
-            Spacer(modifier = Modifier.height((14 * scale).dp))
+            Spacer(modifier = Modifier.height((10 * scale).dp))
             Text(
                 text = slogan,
                 style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = (15 * scale).sp,
                     letterSpacing = 0.3.sp
                 ),
-                color = Color(0xFFE2E2E8)
+                color = textColor
             )
         }
     }

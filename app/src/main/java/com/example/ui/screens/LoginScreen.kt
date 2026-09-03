@@ -32,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Email
@@ -44,7 +43,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +74,15 @@ import com.example.model.UserRole
 import com.example.ui.components.GymflowVerticalLogo
 import com.example.ui.theme.ElectricLime
 
+// Color Constants for Start Screen
+private val StartScreenLimeBackground = Color(0xFFA6E445) // Fondo color lima oficial
+private val DeepPurpleContainer = Color(0xFF1A0046)       // Morado profundo contenedor
+private val DeepPurpleDark = Color(0xFF140039)            // Morado obscuro para inputs
+private val DeepPurpleBorder = Color(0xFF35007F)          // Borde morado de acento
+private val DeepPurplePill = Color(0xFF24005B)            // Morado para botones secundarios
+private val JetBlack = Color(0xFF000000)                  // Negro puro
+private val MutedPurpleText = Color(0xFFC4C9AC)           // Texto secundario
+
 @Composable
 fun LoginScreen(
     isLoading: Boolean = false,
@@ -99,11 +106,14 @@ fun LoginScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
+    // Background: Color Lima
+    // Marco superior: 5mm (~32dp) + WindowInsets.statusBars para no chocar con la barra de estado
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF07080A))
+            .background(StartScreenLimeBackground)
             .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(top = 32.dp) // Marco superior de 5mm exactos
             .windowInsetsPadding(WindowInsets.navigationBars)
             .imePadding()
     ) {
@@ -111,453 +121,470 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 22.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.Top
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Upper Branding Section with Vertical Gymflow Logo & Official Slogan
+            // 1. LOGO DE LA APLICACIÓN (Color Negro / Morado sobre Fondo Lima)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                GymflowVerticalLogo(
-                    scale = 1.15f,
-                    showSlogan = true,
-                    slogan = "Tu gimnasio, en tu bolsillo"
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Mode Selector: Iniciar Sesión / Registrarse
-            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF121318))
-                    .border(1.dp, Color(0xFF22242D), RoundedCornerShape(16.dp))
-                    .padding(4.dp)
+                    .padding(vertical = 12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (!isRegisterMode) ElectricLime else Color.Transparent)
-                        .clickable { isRegisterMode = false }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Iniciar Sesión",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = if (!isRegisterMode) FontWeight.Bold else FontWeight.Normal,
-                            color = if (!isRegisterMode) Color.Black else Color(0xFF9E9EA8)
-                        )
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isRegisterMode) ElectricLime else Color.Transparent)
-                        .clickable { isRegisterMode = true }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Crear Cuenta",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = if (isRegisterMode) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isRegisterMode) Color.Black else Color(0xFF9E9EA8)
-                        )
-                    )
-                }
+                GymflowVerticalLogo(
+                    scale = 1.2f,
+                    showSlogan = true,
+                    slogan = "Tu gimnasio, en tu bolsillo",
+                    tint = JetBlack, // Logo en negro de alto impacto sobre fondo lima
+                    textColor = DeepPurpleContainer,
+                    showBadge = true
+                )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Error Banner if Firebase returns an error
-            AnimatedVisibility(
-                visible = errorMessage != null,
-                enter = fadeIn(),
-                exit = fadeOut()
+            // 2. MÓDULO DE INICIO DE SESIÓN (Elementos en Negro y Morado)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(DeepPurpleContainer)
+                    .border(1.5.dp, DeepPurpleBorder, RoundedCornerShape(26.dp))
+                    .padding(20.dp)
+                    .testTag("login_module_card")
             ) {
-                errorMessage?.let { error ->
-                    Box(
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Selector de Modo (Iniciar Sesión / Registrarse) en Negro y Morado
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 12.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF4A1012))
-                            .border(1.dp, Color(0xFFFF5252).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(JetBlack)
+                            .border(1.dp, DeepPurpleBorder, RoundedCornerShape(16.dp))
+                            .padding(4.dp)
                     ) {
-                        Text(
-                            text = error,
-                            color = Color(0xFFFF8A80),
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
-                        )
-                    }
-                }
-            }
-
-            // Role Selector Chip Row (Admin vs Miembro / Socio vs Staff vs Coach)
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = if (isRegisterMode) "Selecciona tu perfil / rol:" else "Rol de acceso activo:",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = Color(0xFF8E92A2),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        Triple(UserRole.MEMBER, "Socio", Icons.Default.Person),
-                        Triple(UserRole.ADMIN, "Admin", Icons.Default.AdminPanelSettings),
-                        Triple(UserRole.STAFF, "Recepción", Icons.Default.Badge),
-                        Triple(UserRole.TRAINER, "Coach", Icons.Default.FitnessCenter)
-                    ).forEach { (role, label, icon) ->
-                        val isSelected = selectedRole == role
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) ElectricLime.copy(alpha = 0.18f) else Color(0xFF13141A))
-                                .border(
-                                    1.dp,
-                                    if (isSelected) ElectricLime else Color(0xFF232530),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable { selectedRole = role }
-                                .padding(vertical = 8.dp),
+                                .background(if (!isRegisterMode) DeepPurplePill else Color.Transparent)
+                                .clickable { isRegisterMode = false }
+                                .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = if (isSelected) ElectricLime else Color(0xFF7A7D8A),
-                                    modifier = Modifier.size(16.dp)
+                            Text(
+                                text = "Iniciar Sesión",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = if (!isRegisterMode) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (!isRegisterMode) Color.White else MutedPurpleText
                                 )
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isRegisterMode) DeepPurplePill else Color.Transparent)
+                                .clickable { isRegisterMode = true }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Crear Cuenta",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = if (isRegisterMode) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isRegisterMode) Color.White else MutedPurpleText
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Banner de Error
+                    AnimatedVisibility(
+                        visible = errorMessage != null,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        errorMessage?.let { error ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 12.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFF690005))
+                                    .border(1.dp, Color(0xFFFF8A80).copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                            ) {
                                 Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = if (isSelected) ElectricLime else Color.White
+                                    text = error,
+                                    color = Color(0xFFFFDAD6),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
                                 )
                             }
                         }
                     }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Credentials Input Fields
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (isRegisterMode) {
-                    // Nombre
-                    OutlinedTextField(
-                        value = nombre,
-                        onValueChange = { nombre = it },
-                        placeholder = {
-                            Text("Nombre", color = Color(0xFF7A7D8A), fontSize = 15.sp)
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Person, contentDescription = null, tint = Color(0xFF9E9EA8))
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = getTextFieldColors(),
-                        modifier = Modifier.fillMaxWidth().height(58.dp).testTag("register_name_input")
-                    )
-
-                    // Apellidos
-                    OutlinedTextField(
-                        value = apellidos,
-                        onValueChange = { apellidos = it },
-                        placeholder = {
-                            Text("Apellidos", color = Color(0xFF7A7D8A), fontSize = 15.sp)
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Person, contentDescription = null, tint = Color(0xFF9E9EA8))
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = getTextFieldColors(),
-                        modifier = Modifier.fillMaxWidth().height(58.dp).testTag("register_lastname_input")
-                    )
-                }
-
-                // Correo Electrónico
-                OutlinedTextField(
-                    value = emailOrUser,
-                    onValueChange = { emailOrUser = it },
-                    placeholder = {
+                    // Selector de Perfil / Rol
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Text(
-                            text = if (isRegisterMode) "Correo electrónico" else "Correo o usuario",
-                            color = Color(0xFF7A7D8A),
-                            fontSize = 15.sp
+                            text = if (isRegisterMode) "Perfil a registrar:" else "Perfil de acceso activo:",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = MutedPurpleText,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Email,
-                            contentDescription = "Correo",
-                            tint = Color(0xFF9E9EA8),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = getTextFieldColors(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(58.dp)
-                        .testTag("login_username_input")
-                )
 
-                // Contraseña
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    placeholder = {
-                        Text(
-                            text = "Contraseña",
-                            color = Color(0xFF7A7D8A),
-                            fontSize = 15.sp
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Lock,
-                            contentDescription = "Contraseña",
-                            tint = Color(0xFF9E9EA8),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    trailingIcon = {
-                        IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                            Icon(
-                                imageVector = if (isPasswordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                                contentDescription = if (isPasswordVisible) "Ocultar" else "Mostrar",
-                                tint = Color(0xFF888B98)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                Triple(UserRole.MEMBER, "Socio", Icons.Default.Person),
+                                Triple(UserRole.ADMIN, "Admin", Icons.Default.AdminPanelSettings),
+                                Triple(UserRole.STAFF, "Recepción", Icons.Default.Badge),
+                                Triple(UserRole.TRAINER, "Coach", Icons.Default.FitnessCenter)
+                            ).forEach { (role, label, icon) ->
+                                val isSelected = selectedRole == role
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) JetBlack else DeepPurpleDark)
+                                        .border(
+                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                            color = if (isSelected) ElectricLime else DeepPurpleBorder,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable { selectedRole = role }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            tint = if (isSelected) ElectricLime else MutedPurpleText,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = 11.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                            ),
+                                            color = if (isSelected) Color.White else MutedPurpleText
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Campos de texto para Credenciales
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (isRegisterMode) {
+                            // Nombre
+                            OutlinedTextField(
+                                value = nombre,
+                                onValueChange = { nombre = it },
+                                placeholder = {
+                                    Text("Nombre", color = MutedPurpleText.copy(alpha = 0.7f), fontSize = 15.sp)
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Person, contentDescription = null, tint = MutedPurpleText)
+                                },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = getStartScreenTextFieldColors(),
+                                modifier = Modifier.fillMaxWidth().height(58.dp).testTag("register_name_input")
+                            )
+
+                            // Apellidos
+                            OutlinedTextField(
+                                value = apellidos,
+                                onValueChange = { apellidos = it },
+                                placeholder = {
+                                    Text("Apellidos", color = MutedPurpleText.copy(alpha = 0.7f), fontSize = 15.sp)
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Person, contentDescription = null, tint = MutedPurpleText)
+                                },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = getStartScreenTextFieldColors(),
+                                modifier = Modifier.fillMaxWidth().height(58.dp).testTag("register_lastname_input")
                             )
                         }
-                    },
-                    visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
+
+                        // Correo Electrónico
+                        OutlinedTextField(
+                            value = emailOrUser,
+                            onValueChange = { emailOrUser = it },
+                            placeholder = {
+                                Text(
+                                    text = if (isRegisterMode) "Correo electrónico" else "Correo o usuario",
+                                    color = MutedPurpleText.copy(alpha = 0.7f),
+                                    fontSize = 15.sp
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Email,
+                                    contentDescription = "Correo",
+                                    tint = MutedPurpleText,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Email,
+                                imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            ),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = getStartScreenTextFieldColors(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(58.dp)
+                                .testTag("login_username_input")
+                        )
+
+                        // Contraseña
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            placeholder = {
+                                Text(
+                                    text = "Contraseña",
+                                    color = MutedPurpleText.copy(alpha = 0.7f),
+                                    fontSize = 15.sp
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Lock,
+                                    contentDescription = "Contraseña",
+                                    tint = MutedPurpleText,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                                    Icon(
+                                        imageVector = if (isPasswordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                                        contentDescription = if (isPasswordVisible) "Ocultar" else "Mostrar",
+                                        tint = MutedPurpleText
+                                    )
+                                }
+                            },
+                            visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                    if (isRegisterMode) {
+                                        onRegister(emailOrUser, password, nombre, apellidos, selectedRole)
+                                    } else {
+                                        onLogin(emailOrUser, password, selectedRole)
+                                    }
+                                }
+                            ),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = getStartScreenTextFieldColors(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(58.dp)
+                                .testTag("login_password_input")
+                        )
+
+                        if (!isRegisterMode) {
+                            // Olvidé mi contraseña
+                            Text(
+                                text = "¿Olvidaste tu contraseña?",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = Color(0xFFEADDFF),
+                                    fontSize = 14.sp
+                                ),
+                                modifier = Modifier
+                                    .padding(top = 2.dp, bottom = 4.dp)
+                                    .clickable {
+                                        resetEmail = if (emailOrUser.contains("@")) emailOrUser else ""
+                                        showResetPasswordDialog = true
+                                    }
+                                    .testTag("forgot_password_button")
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    // Botón Principal de Inicio de Sesión (Píldora en Negro con acento)
+                    Button(
+                        onClick = {
                             if (isRegisterMode) {
                                 onRegister(emailOrUser, password, nombre, apellidos, selectedRole)
                             } else {
                                 onLogin(emailOrUser, password, selectedRole)
                             }
-                        }
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = getTextFieldColors(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(58.dp)
-                        .testTag("login_password_input")
-                )
-
-                if (!isRegisterMode) {
-                    // Forgot password link
-                    Text(
-                        text = "¿Olvidaste tu contraseña?",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = Color(0xFF9497A4),
-                            fontSize = 14.sp
-                        ),
+                        },
+                        enabled = !isLoading,
                         modifier = Modifier
-                            .padding(top = 2.dp, bottom = 4.dp)
-                            .clickable {
-                                resetEmail = if (emailOrUser.contains("@")) emailOrUser else ""
-                                showResetPasswordDialog = true
-                            }
-                            .testTag("forgot_password_button")
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Action Buttons Section
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Primary Action Button (Electric Lime Pill)
-                Button(
-                    onClick = {
-                        if (isRegisterMode) {
-                            onRegister(emailOrUser, password, nombre, apellidos, selectedRole)
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .border(1.5.dp, DeepPurpleBorder, CircleShape)
+                            .testTag("login_submit_button"),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = JetBlack,
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(22.dp), color = Color.White, strokeWidth = 2.5.dp)
                         } else {
-                            onLogin(emailOrUser, password, selectedRole)
-                        }
-                    },
-                    enabled = !isLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("login_submit_button"),
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ElectricLime,
-                        contentColor = Color.Black
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), color = Color.Black, strokeWidth = 2.5.dp)
-                    } else {
-                        Text(
-                            text = if (isRegisterMode) "Crear cuenta con Firebase" else "Iniciar sesión",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                letterSpacing = 0.2.sp
-                            )
-                        )
-                    }
-                }
-
-                // Google Sign-In Button
-                Button(
-                    onClick = { onGoogleSignIn(context, selectedRole) },
-                    enabled = !isLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .border(1.dp, Color(0xFF2B2E3A), CircleShape)
-                        .testTag("google_signin_button"),
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF13141A),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        // Google "G" Stylized Marker
-                        Box(
-                            modifier = Modifier
-                                .size(22.dp)
-                                .clip(CircleShape)
-                                .background(Color.White),
-                            contentAlignment = Alignment.Center
-                        ) {
                             Text(
-                                text = "G",
-                                fontWeight = FontWeight.Black,
-                                fontSize = 13.sp,
-                                color = Color(0xFF4285F4)
+                                text = if (isRegisterMode) "CREAR CUENTA" else "INICIAR SESIÓN",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = ElectricLime
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Continuar con Google",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 15.sp
-                            )
-                        )
                     }
-                }
 
-                // Fast Demo Role Shortcuts
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF101116))
-                        .border(1.dp, Color(0xFF1D1F28), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Acceso Rápido Demo por Perfil:",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = Color(0xFF7A7D8A),
-                            fontWeight = FontWeight.SemiBold
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Botón de Google Sign-In en Negro / Morado
+                    Button(
+                        onClick = { onGoogleSignIn(context, selectedRole) },
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .border(1.dp, DeepPurpleBorder, CircleShape)
+                            .testTag("google_signin_button"),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = JetBlack,
+                            contentColor = Color.White
                         )
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        listOf(
-                            Triple("Socio", UserRole.MEMBER, "carlos.silva@gymflow.io"),
-                            Triple("Admin", UserRole.ADMIN, "admin@gymflow.io"),
-                            Triple("Recepción", UserRole.STAFF, "recepcion@gymflow.io"),
-                            Triple("Coach", UserRole.TRAINER, "coach.marta@gymflow.io")
-                        ).forEach { (label, role, demoEmail) ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selectedRole == role) ElectricLime.copy(alpha = 0.2f) else Color(0xFF171820))
-                                    .border(
-                                        1.dp,
-                                        if (selectedRole == role) ElectricLime.copy(alpha = 0.6f) else Color(0xFF242632),
-                                        RoundedCornerShape(12.dp)
-                                    )
-                                    .clickable {
-                                        selectedRole = role
-                                        emailOrUser = demoEmail
-                                        onLogin(demoEmail, "••••••••", role)
-                                    }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 11.sp,
-                                        fontWeight = if (selectedRole == role) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = if (selectedRole == role) ElectricLime else Color.White
+                                    text = "G",
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF4285F4)
                                 )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Continuar con Google",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.sp
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Acceso Rápido Demo por Perfil en Negro / Morado
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(JetBlack)
+                            .border(1.dp, DeepPurpleBorder, RoundedCornerShape(16.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Acceso Rápido Demo por Perfil:",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = MutedPurpleText,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            listOf(
+                                Triple("Socio", UserRole.MEMBER, "carlos.silva@gymflow.io"),
+                                Triple("Admin", UserRole.ADMIN, "admin@gymflow.io"),
+                                Triple("Recepción", UserRole.STAFF, "recepcion@gymflow.io"),
+                                Triple("Coach", UserRole.TRAINER, "coach.marta@gymflow.io")
+                            ).forEach { (label, role, demoEmail) ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (selectedRole == role) DeepPurplePill else DeepPurpleDark)
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (selectedRole == role) ElectricLime else DeepPurpleBorder,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable {
+                                            selectedRole = role
+                                            emailOrUser = demoEmail
+                                            onLogin(demoEmail, "••••••••", role)
+                                        }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selectedRole == role) FontWeight.Bold else FontWeight.Normal
+                                        ),
+                                        color = if (selectedRole == role) ElectricLime else Color.White
+                                    )
+                                }
                             }
                         }
                     }
@@ -567,7 +594,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Reset Password Dialog
+        // Diálogo de Recuperación de Contraseña
         if (showResetPasswordDialog) {
             AlertDialog(
                 onDismissRequest = { showResetPasswordDialog = false },
@@ -583,15 +610,15 @@ fun LoginScreen(
                         Text(
                             text = "Ingresa el correo asociado a tu cuenta para enviarte un enlace de recuperación con Firebase Auth:",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFB0B3C1)
+                            color = Color(0xFFEADDFF)
                         )
                         OutlinedTextField(
                             value = resetEmail,
                             onValueChange = { resetEmail = it },
-                            placeholder = { Text("ejemplo@gymflow.io", color = Color(0xFF7A7D8A)) },
+                            placeholder = { Text("ejemplo@gymflow.io", color = MutedPurpleText) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
-                            colors = getTextFieldColors(),
+                            colors = getStartScreenTextFieldColors(),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -604,7 +631,8 @@ fun LoginScreen(
                                 showResetPasswordDialog = false
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = ElectricLime, contentColor = Color.Black),
+                        colors = ButtonDefaults.buttonColors(containerColor = JetBlack, contentColor = ElectricLime),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DeepPurpleBorder),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Enviar Enlace", fontWeight = FontWeight.Bold)
@@ -612,10 +640,10 @@ fun LoginScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = { showResetPasswordDialog = false }) {
-                        Text("Cancelar", color = Color(0xFF9E9EA8))
+                        Text("Cancelar", color = MutedPurpleText)
                     }
                 },
-                containerColor = Color(0xFF171821),
+                containerColor = DeepPurpleContainer,
                 shape = RoundedCornerShape(20.dp)
             )
         }
@@ -623,11 +651,11 @@ fun LoginScreen(
 }
 
 @Composable
-private fun getTextFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = Color(0xFF14151B),
-    unfocusedContainerColor = Color(0xFF121318),
-    focusedBorderColor = ElectricLime.copy(alpha = 0.8f),
-    unfocusedBorderColor = Color(0xFF242630),
+private fun getStartScreenTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = DeepPurpleDark,
+    unfocusedContainerColor = DeepPurpleDark,
+    focusedBorderColor = ElectricLime,
+    unfocusedBorderColor = DeepPurpleBorder,
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
     cursorColor = ElectricLime

@@ -9,6 +9,7 @@ import com.example.model.GymUser
 import com.example.model.UserRole
 import com.example.repository.GymRepository
 import com.example.repository.ScanAudioFeedback
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -70,6 +71,29 @@ class GymflowViewModel(
     private val _uiState = MutableStateFlow(GymflowUiState())
     val uiState: StateFlow<GymflowUiState> = _uiState.asStateFlow()
 
+    private var feedbackJob: Job? = null
+
+    /**
+     * Shows a real-time notification/feedback banner that auto-dismisses cleanly after durationMs.
+     * Prevents notifications from staying stuck on screen.
+     */
+    fun showFeedback(message: String, isSuccess: Boolean = true, durationMs: Long = 3500L) {
+        feedbackJob?.cancel()
+        _uiState.update { it.copy(feedbackMessage = message, isFeedbackSuccess = isSuccess) }
+        feedbackJob = viewModelScope.launch {
+            delay(durationMs)
+            _uiState.update { it.copy(feedbackMessage = null) }
+        }
+    }
+
+    /**
+     * Immediately dismisses the active notification banner.
+     */
+    fun dismissFeedback() {
+        feedbackJob?.cancel()
+        _uiState.update { it.copy(feedbackMessage = null) }
+    }
+
     // Filtered Access Events for Reception Screen
     val filteredAccessEvents: StateFlow<List<AccessEvent>> = combine(
         accessEvents,
@@ -128,24 +152,12 @@ class GymflowViewModel(
             repository.audioFeedback.collect { feedback ->
                 when (feedback) {
                     is ScanAudioFeedback.Permitted -> {
-                        _uiState.update {
-                            it.copy(
-                                feedbackMessage = "✓ ${feedback.message}: ${feedback.userName}",
-                                isFeedbackSuccess = true
-                            )
-                        }
+                        showFeedback("✓ ${feedback.message}: ${feedback.userName}", isSuccess = true)
                     }
                     is ScanAudioFeedback.Denied -> {
-                        _uiState.update {
-                            it.copy(
-                                feedbackMessage = "✕ ${feedback.message} - ${feedback.reason}",
-                                isFeedbackSuccess = false
-                            )
-                        }
+                        showFeedback("✕ ${feedback.message} - ${feedback.reason}", isSuccess = false)
                     }
                 }
-                delay(3500)
-                _uiState.update { it.copy(feedbackMessage = null) }
             }
         }
     }
@@ -168,11 +180,10 @@ class GymflowViewModel(
                         isAuthenticated = true,
                         isAuthLoading = false,
                         authErrorMessage = null,
-                        currentDestination = destination,
-                        feedbackMessage = "Sesión iniciada como ${user.fullName} (${finalRole.label})",
-                        isFeedbackSuccess = true
+                        currentDestination = destination
                     )
                 }
+                showFeedback("Sesión iniciada como ${user.fullName} (${finalRole.label})", isSuccess = true)
             } else {
                 _uiState.update {
                     it.copy(
@@ -201,11 +212,10 @@ class GymflowViewModel(
                         isAuthenticated = true,
                         isAuthLoading = false,
                         authErrorMessage = null,
-                        currentDestination = destination,
-                        feedbackMessage = "¡Cuenta creada exitosamente! Bienvenido, ${user.nombre}",
-                        isFeedbackSuccess = true
+                        currentDestination = destination
                     )
                 }
+                showFeedback("¡Cuenta creada exitosamente! Bienvenido, ${user.nombre}", isSuccess = true)
             } else {
                 _uiState.update {
                     it.copy(
@@ -234,11 +244,10 @@ class GymflowViewModel(
                         isAuthenticated = true,
                         isAuthLoading = false,
                         authErrorMessage = null,
-                        currentDestination = destination,
-                        feedbackMessage = "Acceso exitoso con Google: ${user.fullName}",
-                        isFeedbackSuccess = true
+                        currentDestination = destination
                     )
                 }
+                showFeedback("Acceso exitoso con Google: ${user.fullName}", isSuccess = true)
             } else {
                 _uiState.update {
                     it.copy(
@@ -258,11 +267,10 @@ class GymflowViewModel(
                     isAuthenticated = false,
                     isAuthLoading = false,
                     authErrorMessage = null,
-                    currentDestination = AppDestination.DASHBOARD,
-                    feedbackMessage = "Sesión cerrada correctamente",
-                    isFeedbackSuccess = true
+                    currentDestination = AppDestination.DASHBOARD
                 )
             }
+            showFeedback("Sesión cerrada correctamente", isSuccess = true)
         }
     }
 
@@ -270,13 +278,11 @@ class GymflowViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isAuthLoading = true) }
             val result = repository.sendPasswordResetEmail(email)
-            _uiState.update {
-                it.copy(
-                    isAuthLoading = false,
-                    feedbackMessage = if (result.isSuccess) "Se ha enviado un enlace de recuperación a tu correo." else "Error al enviar recuperación.",
-                    isFeedbackSuccess = result.isSuccess
-                )
-            }
+            _uiState.update { it.copy(isAuthLoading = false) }
+            showFeedback(
+                if (result.isSuccess) "Se ha enviado un enlace de recuperación a tu correo." else "Error al enviar recuperación.",
+                isSuccess = result.isSuccess
+            )
         }
     }
 
@@ -286,13 +292,8 @@ class GymflowViewModel(
 
         // RN-11: If role is MEMBER and trying to access Manager or Terminals, enforce restriction
         if (userRole == UserRole.MEMBER && (destination == AppDestination.MANAGER || destination == AppDestination.TERMINALS)) {
-            _uiState.update {
-                it.copy(
-                    feedbackMessage = "Seguridad: El perfil de Socio solo tiene acceso al Panel de Atleta (RN-11)",
-                    isFeedbackSuccess = false,
-                    currentDestination = AppDestination.DASHBOARD
-                )
-            }
+            _uiState.update { it.copy(currentDestination = AppDestination.DASHBOARD) }
+            showFeedback("Seguridad: El perfil de Socio solo tiene acceso al Panel de Atleta (RN-11)", isSuccess = false)
             return
         }
 
@@ -301,13 +302,8 @@ class GymflowViewModel(
 
     fun switchRole(role: UserRole) {
         repository.switchUserRole(role)
-        _uiState.update {
-            it.copy(
-                showRoleSwitcherDialog = false,
-                feedbackMessage = "Perfil activo: ${role.label}",
-                isFeedbackSuccess = true
-            )
-        }
+        _uiState.update { it.copy(showRoleSwitcherDialog = false) }
+        showFeedback("Perfil activo: ${role.label}", isSuccess = true)
         // If switched to member from restricted page, navigate back
         if (role == UserRole.MEMBER && (_uiState.value.currentDestination == AppDestination.MANAGER || _uiState.value.currentDestination == AppDestination.TERMINALS)) {
             _uiState.update { it.copy(currentDestination = AppDestination.DASHBOARD) }
@@ -336,11 +332,10 @@ class GymflowViewModel(
                 _uiState.update {
                     it.copy(
                         isGeneratingAi = false,
-                        showProposedRoutineDialog = true,
-                        feedbackMessage = "Rutina personalizada generada con IA (${athlete.currentGoal})",
-                        isFeedbackSuccess = true
+                        showProposedRoutineDialog = true
                     )
                 }
+                showFeedback("Rutina personalizada generada con IA (${athlete.currentGoal})", isSuccess = true)
             }
         }
     }
@@ -350,25 +345,15 @@ class GymflowViewModel(
         viewModelScope.launch {
             repository.regenerateNutritionDirective(currentUser.value.currentGoal)
             delay(1200)
-            _uiState.update {
-                it.copy(
-                    isGeneratingAi = false,
-                    feedbackMessage = "Directiva de macros reoptimizada con IA",
-                    isFeedbackSuccess = true
-                )
-            }
+            _uiState.update { it.copy(isGeneratingAi = false) }
+            showFeedback("Directiva de macros reoptimizada con IA", isSuccess = true)
         }
     }
 
     fun acceptProposedPlan() {
         repository.acceptProposedPlan()
-        _uiState.update {
-            it.copy(
-                showProposedRoutineDialog = false,
-                feedbackMessage = "¡Rutina activada en el panel del socio!",
-                isFeedbackSuccess = true
-            )
-        }
+        _uiState.update { it.copy(showProposedRoutineDialog = false) }
+        showFeedback("¡Rutina activada en el panel del socio!", isSuccess = true)
     }
 
     fun dismissProposedPlan() {
@@ -387,24 +372,14 @@ class GymflowViewModel(
                 isAiRecommended = true
             )
             repository.addMovementToCurrentPlan(exercise)
-            _uiState.update {
-                it.copy(
-                    showAddMovementDialog = false,
-                    feedbackMessage = "Añadido $name ($sets x $reps @ ${loadLbs} lbs)",
-                    isFeedbackSuccess = true
-                )
-            }
+            _uiState.update { it.copy(showAddMovementDialog = false) }
+            showFeedback("Añadido $name ($sets x $reps @ ${loadLbs} lbs)", isSuccess = true)
         }
     }
 
     fun testEdgeConnection() {
         repository.testEdgeConnection()
-        _uiState.update {
-            it.copy(
-                feedbackMessage = "Prueba de conexión HMAC con torniquetes completada",
-                isFeedbackSuccess = true
-            )
-        }
+        showFeedback("Prueba de conexión HMAC con torniquetes completada", isSuccess = true)
     }
 
     fun setReceptionFilter(filter: String) {
@@ -443,13 +418,8 @@ class GymflowViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isGeneratingQr = true) }
             val newPass = repository.generateNewAccessQrPass()
-            _uiState.update {
-                it.copy(
-                    isGeneratingQr = false,
-                    feedbackMessage = "Nuevo pase QR generado y sincronizado en Firestore (${newPass.token})",
-                    isFeedbackSuccess = true
-                )
-            }
+            _uiState.update { it.copy(isGeneratingQr = false) }
+            showFeedback("Nuevo pase QR generado y sincronizado en Firestore (${newPass.token})", isSuccess = true)
         }
     }
 
@@ -457,19 +427,9 @@ class GymflowViewModel(
         viewModelScope.launch {
             val result = repository.simulateTurnstileScanWithQrPass()
             if (result.isSuccess) {
-                _uiState.update {
-                    it.copy(
-                        feedbackMessage = "Acceso QR validado en Torniquete ZKTeco SpeedGate #1",
-                        isFeedbackSuccess = true
-                    )
-                }
+                showFeedback("Acceso QR validado en Torniquete ZKTeco SpeedGate #1", isSuccess = true)
             } else {
-                _uiState.update {
-                    it.copy(
-                        feedbackMessage = "Error al validar QR en torniquete: ${result.exceptionOrNull()?.message}",
-                        isFeedbackSuccess = false
-                    )
-                }
+                showFeedback("Error al validar QR en torniquete: ${result.exceptionOrNull()?.message}", isSuccess = false)
             }
         }
     }
