@@ -1,11 +1,17 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import {
+  initiateOAuthLogin,
+  clearOAuthStorage,
+  getStoredOAuthSession,
+} from '../lib/oauth'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
+  const [oauthData, setOauthData] = useState(getStoredOAuthSession())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -14,12 +20,13 @@ export function AuthProvider({ children }) {
     async function loadSession() {
       try {
         const {
-          data: { session },
+          data: { session: existingSession },
         } = await supabase.auth.getSession()
 
         if (mounted) {
-          setSession(session)
-          setUser(session?.user ?? null)
+          setSession(existingSession)
+          setUser(existingSession?.user ?? null)
+          setOauthData(getStoredOAuthSession())
           setLoading(false)
         }
       } catch (err) {
@@ -69,7 +76,35 @@ export function AuthProvider({ children }) {
     })
   }
 
+  async function signInWithOAuth(customRedirectUri = null) {
+    return await initiateOAuthLogin(customRedirectUri)
+  }
+
+  async function syncOAuthSession(tokens, claims = null) {
+    // Si los tokens recibidos son compatibles con Supabase
+    if (tokens?.access_token) {
+      try {
+        const { data, error } = await supabase.auth.setSession({
+          access_token: tokens.access_token,
+          refresh_token: tokens.refresh_token || '',
+        })
+        if (!error && data?.session) {
+          setSession(data.session)
+          setUser(data.session.user)
+        }
+      } catch (err) {
+        console.warn('Advertencia al sincronizar sesión Supabase con tokens OAuth:', err)
+      }
+    }
+
+    const newOAuthData = { tokens, claims }
+    setOauthData(newOAuthData)
+    return newOAuthData
+  }
+
   async function signOut() {
+    clearOAuthStorage()
+    setOauthData(null)
     return await supabase.auth.signOut()
   }
 
@@ -77,10 +112,17 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         session,
-        user,
+        user: user || (oauthData?.claims ? {
+          id: oauthData.claims.sub || 'oauth-user',
+          email: oauthData.claims.email || 'oauth@gymflow.io',
+          user_metadata: oauthData.claims,
+        } : null),
+        oauthData,
         loading,
         signUp,
         signIn,
+        signInWithOAuth,
+        syncOAuthSession,
         signOut,
       }}
     >

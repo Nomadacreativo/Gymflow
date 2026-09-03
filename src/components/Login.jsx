@@ -1,15 +1,28 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, UserPlus, LogIn, AlertCircle, CheckCircle2, Dumbbell, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, UserPlus, LogIn, AlertCircle, CheckCircle2, Dumbbell, ShieldCheck, KeyRound, ExternalLink } from 'lucide-react';
 
 export default function Login({ onCancel }) {
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInWithOAuth } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [registering, setRegistering] = useState(false);
   const [message, setMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
+
+  async function handleOAuthLogin() {
+    setMessage('');
+    setOauthLoading(true);
+    try {
+      await signInWithOAuth();
+    } catch (err) {
+      setIsSuccess(false);
+      setMessage(err.message || 'Error al inicializar OAuth 2.1 PKCE');
+      setOauthLoading(false);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -94,6 +107,31 @@ export default function Login({ onCancel }) {
         >
           Crear Cuenta
         </button>
+      </div>
+
+      {/* Botón de Acceso OAuth 2.1 / OpenID Connect (PKCE) */}
+      <div className="mb-6">
+        <button
+          type="button"
+          disabled={oauthLoading}
+          onClick={handleOAuthLogin}
+          className="w-full bg-[#24005b] hover:bg-[#35007f] border border-[#c3f400]/40 hover:border-[#c3f400] text-white font-bold py-3.5 px-4 rounded-2xl text-xs uppercase tracking-wider transition-all flex items-center justify-center space-x-2 group shadow-lg"
+        >
+          <KeyRound className="w-4 h-4 text-[#c3f400] group-hover:rotate-12 transition-transform" />
+          <span>{oauthLoading ? 'Conectando con OAuth 2.1...' : 'Continuar con Supabase OAuth (PKCE)'}</span>
+          <ExternalLink className="w-3.5 h-3.5 text-[#c4c9ac] ml-1 opacity-70 group-hover:opacity-100" />
+        </button>
+        <p className="text-[11px] text-[#8e9379] text-center mt-1.5">
+          Flujo Authorization Code con PKCE • Scopes: openid, email, profile
+        </p>
+
+        <div className="flex items-center my-4">
+          <div className="flex-1 border-t border-[#35007f]"></div>
+          <span className="px-3 text-[11px] text-[#8e9379] uppercase tracking-wider font-semibold">
+            O mediante credenciales
+          </span>
+          <div className="flex-1 border-t border-[#35007f]"></div>
+        </div>
       </div>
 
       {/* Form */}
