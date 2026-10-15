@@ -1,22 +1,45 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getDatabase } from "firebase/database";
+import { 
+  getAuth, 
+  GoogleAuthProvider, 
+  signInWithPopup, 
+  signInWithRedirect,
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  sendPasswordResetEmail,
+  signOut as fbSignOut,
+  onAuthStateChanged
+} from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
-// Configuration for Firebase
+// Configuración de Firebase para Gymflow (Proyecto provisionado: gen-lang-client-0329551847)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyAR6ssWSP-3J-9GYruejq2grgVAIGQHD1M",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "gymflow-a88a1.firebaseapp.com",
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://gymflow-a88a1-default-rtdb.firebaseio.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "gymflow-a88a1",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "gymflow-a88a1.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "498433569409",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:498433569409:web:b421f5891918b977c05380",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-THCYZZ4K47",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCwKUisIVM7MUy0zxtQXb7s7QfMblbcoDg",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "gen-lang-client-0329551847.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "gen-lang-client-0329551847",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "gen-lang-client-0329551847.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "732836760205",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:732836760205:web:5d69a54053d6bfac82f0c4",
 };
 
-// Initialize Firebase safely
+// Inicialización segura de Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
-const database = getDatabase(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export { app, auth, database, firebaseConfig };
+export { 
+  app, 
+  auth, 
+  db, 
+  googleProvider, 
+  signInWithPopup, 
+  signInWithRedirect,
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  sendPasswordResetEmail,
+  fbSignOut, 
+  onAuthStateChanged,
+  firebaseConfig 
+};

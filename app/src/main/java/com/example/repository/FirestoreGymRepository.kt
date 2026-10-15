@@ -35,10 +35,15 @@ private const val TAG = "FirestoreGymRepo"
  */
 class FirestoreGymRepository(
     private val firestore: FirebaseFirestore? = try {
-        FirebaseFirestore.getInstance()
+        val app = com.google.firebase.FirebaseApp.getInstance()
+        FirebaseFirestore.getInstance(app, "ai-studio-android-gymflow-a81ae01f-5ef6-49c2-acc3-f5ab6ec81366")
     } catch (e: Exception) {
-        Log.w(TAG, "Firestore initialization fallback: ${e.message}")
-        null
+        try {
+            FirebaseFirestore.getInstance()
+        } catch (e2: Exception) {
+            Log.w(TAG, "Firestore initialization fallback: ${e2.message}")
+            null
+        }
     }
 ) {
 

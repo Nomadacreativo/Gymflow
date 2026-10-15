@@ -7,12 +7,15 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.example.model.GymUser
 import com.example.model.UserRole
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -39,10 +42,15 @@ class FirebaseAuthService(
         null
     },
     private val firestore: FirebaseFirestore? = try {
-        FirebaseFirestore.getInstance()
+        val app = FirebaseApp.getInstance()
+        FirebaseFirestore.getInstance(app, "ai-studio-android-gymflow-a81ae01f-5ef6-49c2-acc3-f5ab6ec81366")
     } catch (e: Exception) {
-        Log.w(TAG, "Firestore initialization note: ${e.message}")
-        null
+        try {
+            FirebaseFirestore.getInstance()
+        } catch (e2: Exception) {
+            Log.w(TAG, "Firestore initialization note: ${e2.message}")
+            null
+        }
     }
 ) {
 
@@ -86,7 +94,7 @@ class FirebaseAuthService(
         nombre: String,
         apellidos: String,
         role: UserRole = UserRole.MEMBER,
-        gymId: String = "gym_abc_123"
+        gymId: String = "gym_principal"
     ): Result<GymUser> = runCatching {
         val firebaseAuth = auth ?: throw IllegalStateException("Firebase Auth no está disponible")
         val authResult = firebaseAuth.createUserWithEmailAndPassword(email.trim(), password).await()
@@ -123,27 +131,36 @@ class FirebaseAuthService(
      */
     suspend fun signInWithGoogle(
         context: Context,
-        serverClientId: String = "616859546056-e9m2v3k6qf7e2p6c1e9r8v0a9s8d7f6g.apps.googleusercontent.com",
+        serverClientId: String? = null,
         defaultRole: UserRole = UserRole.MEMBER,
-        gymId: String = "gym_abc_123"
+        gymId: String = "gym_principal"
     ): Result<GymUser> = runCatching {
         val firebaseAuth = auth ?: throw IllegalStateException("Firebase Auth no está disponible")
         val credentialManager = CredentialManager.create(context)
 
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(serverClientId)
-            .setAutoSelectEnabled(false)
-            .build()
+        // Resolve Web Client ID from resources or fallback to registered Web Client ID
+        val clientId = serverClientId?.ifBlank { null }
+            ?: try {
+                val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+                if (resId != 0) context.getString(resId) else null
+            } catch (_: Exception) { null }
+            ?: "732836760205-sa7ftfavhbdj6v6ias0d51lkhbv2uri3.apps.googleusercontent.com"
+
+        val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
 
         val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
+            .addCredentialOption(signInOption)
             .build()
 
-        val result: GetCredentialResponse = credentialManager.getCredential(
-            request = request,
-            context = context
-        )
+        val result: GetCredentialResponse = try {
+            credentialManager.getCredential(request = request, context = context)
+        } catch (e: GetCredentialCancellationException) {
+            Log.w(TAG, "Google Sign-In cancelado por el usuario: ${e.message}")
+            throw IllegalStateException("Inicio de sesión cancelado")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error en GetCredentialResponse: ${e.message}", e)
+            throw e
+        }
 
         val credential = result.credential
         if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {

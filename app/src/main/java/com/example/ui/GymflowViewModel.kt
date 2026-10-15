@@ -249,10 +249,12 @@ class GymflowViewModel(
                 }
                 showFeedback("Acceso exitoso con Google: ${user.fullName}", isSuccess = true)
             } else {
+                val errorMsg = result.exceptionOrNull()?.localizedMessage ?: "Google Sign-In no disponible"
+                val isCancelled = errorMsg.contains("cancelado", ignoreCase = true) || errorMsg.contains("cancellation", ignoreCase = true)
                 _uiState.update {
                     it.copy(
                         isAuthLoading = false,
-                        authErrorMessage = result.exceptionOrNull()?.localizedMessage ?: "Google Sign-In cancelado o no disponible"
+                        authErrorMessage = if (isCancelled) null else errorMsg
                     )
                 }
             }
