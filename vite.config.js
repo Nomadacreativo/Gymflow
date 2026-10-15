@@ -8,8 +8,16 @@ export default defineConfig({
     port: parseInt(process.env.PORT || '3000'),
     host: true
   },
+  esbuild: {
+    target: 'esnext'
+  },
+  optimizeDeps: {
+    esbuildOptions: {
+      target: 'esnext'
+    }
+  },
   build: {
-    target: 'es2022',
+    target: 'esnext',
     outDir: 'dist',
     sourcemap: false
   }
