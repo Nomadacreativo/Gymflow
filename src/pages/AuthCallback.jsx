@@ -90,10 +90,9 @@ export default function AuthCallback() {
           setMessage('Verificando enlace de correo o sesión existente en Supabase...');
         }
 
-        const {
-          data: { session },
-          error: supabaseErr,
-        } = await supabase.auth.getSession();
+        const res = await supabase.auth.getSession();
+        const session = res?.data?.session;
+        const supabaseErr = res?.error;
 
         if (supabaseErr) {
           throw supabaseErr;

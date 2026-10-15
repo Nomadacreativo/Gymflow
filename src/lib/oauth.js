@@ -4,23 +4,25 @@ import { jwtVerify, createRemoteJWKSet, decodeJwt } from 'jose';
  * Configuración OAuth 2.1 / OpenID Connect (OIDC) desde variables de entorno.
  * Ningún secreto de cliente (client_secret) debe usarse en aplicaciones SPA.
  */
+const defaultSupabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://igcmvzwwowdrvbujjvmk.supabase.co';
+
 export const OAUTH_CONFIG = {
   clientId: import.meta.env.VITE_OAUTH_CLIENT_ID || 'gymflow-oauth-client',
   authorizationEndpoint:
     import.meta.env.VITE_OAUTH_AUTHORIZATION_ENDPOINT ||
-    'https://mcsnngtokkluyfgjtnyv.supabase.co/auth/v1/oauth/authorize',
+    `${defaultSupabaseUrl}/auth/v1/oauth/authorize`,
   tokenEndpoint:
     import.meta.env.VITE_OAUTH_TOKEN_ENDPOINT ||
-    'https://mcsnngtokkluyfgjtnyv.supabase.co/auth/v1/oauth/token',
+    `${defaultSupabaseUrl}/auth/v1/oauth/token`,
   jwksUri:
     import.meta.env.VITE_OAUTH_JWKS_URI ||
-    'https://mcsnngtokkluyfgjtnyv.supabase.co/auth/v1/.well-known/jwks.json',
+    `${defaultSupabaseUrl}/auth/v1/.well-known/jwks.json`,
   discoveryUrl:
     import.meta.env.VITE_OIDC_DISCOVERY_URL ||
-    'https://mcsnngtokkluyfgjtnyv.supabase.co/auth/v1/.well-known/openid-configuration',
+    `${defaultSupabaseUrl}/auth/v1/.well-known/openid-configuration`,
   issuer:
     import.meta.env.VITE_OAUTH_ISSUER ||
-    'https://mcsnngtokkluyfgjtnyv.supabase.co/auth/v1',
+    `${defaultSupabaseUrl}/auth/v1`,
   scopes: import.meta.env.VITE_OAUTH_SCOPES || 'openid email profile',
 };
 

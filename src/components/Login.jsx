@@ -59,11 +59,6 @@ export default function Login({ onCancel }) {
     }
   }
 
-  // Pre-fill demo credentials for easy testing
-  const handleQuickFill = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-  };
 
   return (
     <div className="w-full max-w-md mx-auto bg-[#1a0046] border border-[#35007f] rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
@@ -213,21 +208,7 @@ export default function Login({ onCancel }) {
           </div>
         )}
 
-        {/* Quick fill demo credentials */}
-        <div className="pt-3 border-t border-white/10">
-          <div className="text-[11px] text-[#8e9379] text-center mb-2">
-            Autocompletar credencial de prueba:
-          </div>
-          <div className="flex justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickFill('carlos.silva@gymflow.io', 'GymFlow2026!')}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#c4c9ac] border border-white/10"
-            >
-              carlos.silva@gymflow.io
-            </button>
-          </div>
-        </div>
+
 
         {onCancel && (
           <div className="text-center pt-2">

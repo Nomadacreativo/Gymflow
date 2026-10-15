@@ -55,17 +55,17 @@ class GymRepository(
     // Current Logged-in User
     private val _currentUser = MutableStateFlow(
         GymUser(
-            userId = "user_marcus_789",
-            nombre = "Marcus",
-            apellidos = "Wright",
-            email = "marcus.w@gymflow.com",
-            telefono = "555-0192",
+            userId = "socio_001",
+            nombre = "Nuevo",
+            apellidos = "Socio",
+            email = "socio@gymflow.com",
+            telefono = "",
             role = UserRole.MEMBER,
-            fotoKey = "gym_abc_123/profiles/marcus.jpg",
-            currentGoal = "Hypertrophy Phase",
-            weightLbs = 195.0,
-            bodyFatPct = 12.0,
-            coachProgressPct = 75
+            fotoKey = "",
+            currentGoal = "Hipertrofia Muscular",
+            weightLbs = 165.0,
+            bodyFatPct = 14.0,
+            coachProgressPct = 0
         )
     )
     val currentUser: StateFlow<GymUser> = _currentUser.asStateFlow()
@@ -73,13 +73,13 @@ class GymRepository(
     // Active Membership for current user
     private val _currentMembership = MutableStateFlow(
         Membership(
-            membershipId = "mem_pro_99",
-            planId = "plan_monthly_unlimited",
-            nombrePlan = "Pro Unlimited Member",
-            fechaInicio = "2026-08-01T00:00:00Z",
-            fechaFin = "2026-10-24T23:59:59Z",
+            membershipId = "mem_activa_01",
+            planId = "plan_mensual_ilimitado",
+            nombrePlan = "Membresía Ilimitada",
+            fechaInicio = "2026-10-01T00:00:00Z",
+            fechaFin = "2026-12-31T23:59:59Z",
             estado = "activa",
-            price = 149.00
+            price = 49.99
         )
     )
     val currentMembership: StateFlow<Membership> = _currentMembership.asStateFlow()
@@ -87,101 +87,40 @@ class GymRepository(
     // Dynamic QR Access Pass stored in Firestore
     private val _activeAccessPass = MutableStateFlow(
         AccessQrPass(
-            passId = "pass_init_9f82",
-            gymId = "gym_abc_123",
-            userId = "user_marcus_789",
-            userName = "Marcus Wright",
-            membershipId = "mem_pro_99",
-            planName = "Pro Unlimited Member",
-            token = "GF-ACC-MARCUS-8921-4F2A",
-            qrPayload = "gymflow://facility-access?gymId=gym_abc_123&userId=user_marcus_789&token=GF-ACC-MARCUS-8921-4F2A&sec=849 203",
-            securityCode = "849 203",
+            passId = "pass_default_01",
+            gymId = "gym_principal",
+            userId = "socio_001",
+            userName = "Nuevo Socio",
+            membershipId = "mem_activa_01",
+            planName = "Membresía Ilimitada",
+            token = "GF-ACC-001-PASS",
+            qrPayload = "gymflow://facility-access?gymId=gym_principal&userId=socio_001&token=GF-ACC-001-PASS&sec=123 456",
+            securityCode = "123 456",
             status = "active",
-            facilityName = "Gymflow Centro · Torniquetes ZKTeco & Lobby",
-            generatedAt = "2026-08-31T08:00:00Z",
+            facilityName = "Gymflow Centro · Torniquetes SpeedGate & Recepción",
+            generatedAt = "2026-10-15T00:00:00Z",
             expiresAt = System.currentTimeMillis() + 86400000L,
             rawTimestamp = System.currentTimeMillis(),
-            accessCount = 14,
+            accessCount = 0,
             isFirestoreSynced = true
         )
     )
     val activeAccessPass: StateFlow<AccessQrPass> = _activeAccessPass.asStateFlow()
 
-    // Users Directory (RN-11: Admin/Staff can see all, Member restricted)
+    // Users Directory (clean default: initialized with current user)
     private val _usersList = MutableStateFlow(
         listOf(
             GymUser(
-                userId = "user_marcus_789",
-                nombre = "Marcus",
-                apellidos = "Wright",
-                email = "marcus.w@gymflow.com",
-                telefono = "555-0192",
+                userId = "socio_001",
+                nombre = "Nuevo",
+                apellidos = "Socio",
+                email = "socio@gymflow.com",
+                telefono = "",
                 role = UserRole.MEMBER,
-                currentGoal = "Hypertrophy Phase",
-                weightLbs = 195.0,
-                bodyFatPct = 12.0,
-                coachProgressPct = 75
-            ),
-            GymUser(
-                userId = "user_marcus_reed",
-                nombre = "Marcus",
-                apellidos = "Reed",
-                email = "marcus.reed@gymflow.com",
-                telefono = "555-0144",
-                role = UserRole.MEMBER,
-                currentGoal = "Bulking",
-                weightLbs = 188.0,
-                bodyFatPct = 13.5,
-                coachProgressPct = 75
-            ),
-            GymUser(
-                userId = "user_elena_silva",
-                nombre = "Elena",
-                apellidos = "Silva",
-                email = "elena.silva@gymflow.com",
-                telefono = "555-0188",
-                role = UserRole.MEMBER,
-                currentGoal = "Endurance",
-                weightLbs = 132.0,
-                bodyFatPct = 16.0,
-                coachProgressPct = 42
-            ),
-            GymUser(
-                userId = "user_david_chen",
-                nombre = "David",
-                apellidos = "Chen",
-                email = "david.chen@gymflow.com",
-                telefono = "555-0199",
-                role = UserRole.MEMBER,
-                currentGoal = "Cut",
-                weightLbs = 175.0,
-                bodyFatPct = 9.8,
-                coachProgressPct = 90
-            ),
-            GymUser(
-                userId = "user_sarah_jenkins",
-                nombre = "Sarah",
-                apellidos = "Jenkins",
-                email = "sarah.j@gymflow.com",
-                telefono = "555-0122",
-                role = UserRole.MEMBER,
-                currentGoal = "Strength",
-                weightLbs = 140.0,
-                bodyFatPct = 15.0,
-                coachProgressPct = 85
-            ),
-            GymUser(
-                userId = "user_marcus_thorne",
-                nombre = "Marcus",
-                apellidos = "Thorne",
-                email = "thorne@gymflow.com",
-                telefono = "555-0155",
-                role = UserRole.MEMBER,
-                estado = "suspendido",
-                currentGoal = "Bulking",
-                weightLbs = 205.0,
+                currentGoal = "Hipertrofia Muscular",
+                weightLbs = 165.0,
                 bodyFatPct = 14.0,
-                coachProgressPct = 60
+                coachProgressPct = 0
             )
         )
     )
@@ -198,10 +137,10 @@ class GymRepository(
     // Training Plans (Routines)
     private val _currentTrainingPlan = MutableStateFlow(
         TrainingPlan(
-            planId = "plan_default_hypertrophy",
-            userId = "user_marcus_789",
-            userName = "Marcus Wright",
-            nombre = "Hypertrophy Push",
+            planId = "plan_default_hipertrofia",
+            userId = "socio_001",
+            userName = "Nuevo Socio",
+            nombre = "Plan de Hipertrofia Muscular",
             objetivo = "hipertrofia",
             frecuenciaSemanal = 4,
             origen = "ia",
@@ -209,23 +148,23 @@ class GymRepository(
             sesiones = listOf(
                 WorkoutSession(
                     dia = 1,
-                    focus = "Chest & Triceps Focus",
+                    focus = "Enfoque Pecho y Tríceps",
                     ejercicios = listOf(
                         Exercise(
-                            nombre = "Barbell Bench Press",
-                            category = "COMPOUND HEAVY",
+                            nombre = "Press de Banca Plano con Barra",
+                            category = "COMPUESTO PESADO",
                             series = 4,
                             repeticiones = "8-10",
-                            loadLbs = 225,
+                            loadLbs = 135,
                             descansoSegundos = 90,
                             isAiRecommended = true
                         ),
                         Exercise(
-                            nombre = "Incline DB Flyes",
-                            category = "ISOLATION",
+                            nombre = "Aperturas Inclinadas con Mancuernas",
+                            category = "AISLAMIENTO",
                             series = 3,
                             repeticiones = "12-15",
-                            loadLbs = 45,
+                            loadLbs = 35,
                             descansoSegundos = 60,
                             isAiRecommended = true
                         )
@@ -244,14 +183,14 @@ class GymRepository(
     private val _currentNutritionPlan = MutableStateFlow(
         NutritionPlan(
             planId = "nutr_standard_01",
-            userId = "user_marcus_789",
-            dailyTargetKcal = 3250,
+            userId = "socio_001",
+            dailyTargetKcal = 2800,
             surplusKcal = 250,
-            proteinGrams = 220,
-            carbsGrams = 400,
-            fatsGrams = 85,
-            title = "Lean Muscle Fuel",
-            subtitle = "High calorie surplus blueprint"
+            proteinGrams = 180,
+            carbsGrams = 320,
+            fatsGrams = 75,
+            title = "Nutrición para Masa Muscular",
+            subtitle = "Plan de superávit calórico controlado y alta proteína"
         )
     )
     val currentNutritionPlan: StateFlow<NutritionPlan> = _currentNutritionPlan.asStateFlow()
@@ -259,9 +198,9 @@ class GymRepository(
     // Terminal Devices Fleet
     private val _terminalDevices = MutableStateFlow(
         listOf(
-            TerminalDevice("dev_01", "ZKTeco Main Gate", "SpeedFace-V5L", "192.168.1.101", isOnline = true, lastSync = "Just now"),
-            TerminalDevice("dev_02", "Locker Room Alpha / M", "ProFace X", "192.168.1.105", isOnline = true, lastSync = "2m ago"),
-            TerminalDevice("dev_03", "Rear Exit / Back Office", "SilkBio-101TC", "192.168.1.109", isOnline = false, lastSync = "14h ago")
+            TerminalDevice("dev_01", "Torniquete Principal SpeedGate", "SpeedFace-V5L", "192.168.1.101", isOnline = true, lastSync = "En línea"),
+            TerminalDevice("dev_02", "Vestuarios / Acceso Alpha", "ProFace X", "192.168.1.105", isOnline = true, lastSync = "En línea"),
+            TerminalDevice("dev_03", "Salida Trasera / Administración", "SilkBio-101TC", "192.168.1.109", isOnline = true, lastSync = "En línea")
         )
     )
     val terminalDevices: StateFlow<List<TerminalDevice>> = _terminalDevices.asStateFlow()
@@ -269,79 +208,23 @@ class GymRepository(
     // Edge Connector Sync Logs
     private val _syncLogs = MutableStateFlow(
         listOf(
-            EdgeSyncLog("evt_94mxL", "14:32:05", isAck = true),
-            EdgeSyncLog("evt_82kpR", "14:31:12", isAck = true),
-            EdgeSyncLog("evt_71jzQ", "14:28:45", isAck = false)
+            EdgeSyncLog("evt_01", "12:00:00", isAck = true)
         )
     )
     val syncLogs: StateFlow<List<EdgeSyncLog>> = _syncLogs.asStateFlow()
 
-    // Facility Occupancy
-    private val _currentOccupancy = MutableStateFlow(84)
+    // Facility Occupancy (default clean: 0)
+    private val _currentOccupancy = MutableStateFlow(0)
     val currentOccupancy: StateFlow<Int> = _currentOccupancy.asStateFlow()
 
-    // Active Check-in Timestamp for current user (for active workout timer)
-    private val _activeCheckInTime = MutableStateFlow<Long?>(System.currentTimeMillis() - (42 * 60 * 1000 + 15 * 1000)) // 42 mins 15s ago
+    // Active Check-in Timestamp for current user (default clean: null until user checks in)
+    private val _activeCheckInTime = MutableStateFlow<Long?>(null)
     val activeCheckInTime: StateFlow<Long?> = _activeCheckInTime.asStateFlow()
 
     init {
-        // Seed initial access events
-        val initialEvents = listOf(
-            AccessEvent(
-                eventId = "evt_001",
-                userId = "user_marcus_789",
-                userName = "Marcus Wright",
-                planName = "Pro Member",
-                deviceId = "dev_01",
-                deviceName = "Main Gate",
-                tipo = "entrada",
-                metodo = "huella",
-                estado = "permitido",
-                eventoAt = "08:42 AM",
-                rawTimestamp = System.currentTimeMillis() - 1000 * 60 * 42
-            ),
-            AccessEvent(
-                eventId = "evt_002",
-                userId = "user_elena_silva",
-                userName = "Elena Jimenez",
-                planName = "Standard",
-                deviceId = "dev_01",
-                deviceName = "Main Gate",
-                tipo = "entrada",
-                metodo = "qr",
-                estado = "permitido",
-                eventoAt = "08:37 AM",
-                rawTimestamp = System.currentTimeMillis() - 1000 * 60 * 47
-            ),
-            AccessEvent(
-                eventId = "evt_003",
-                userId = "user_sarah_jenkins",
-                userName = "Sarah Jenkins",
-                planName = "Active",
-                deviceId = "dev_01",
-                deviceName = "Main Gate",
-                tipo = "entrada",
-                metodo = "huella",
-                estado = "permitido",
-                eventoAt = "08:25 AM",
-                rawTimestamp = System.currentTimeMillis() - 1000 * 60 * 59
-            ),
-            AccessEvent(
-                eventId = "evt_004",
-                userId = "user_marcus_thorne",
-                userName = "Marcus Thorne",
-                planName = "Expired",
-                deviceId = "dev_01",
-                deviceName = "Main Gate",
-                tipo = "denegado",
-                metodo = "huella",
-                estado = "denegado",
-                motivoDenegado = "membresia_vencida",
-                eventoAt = "08:15 AM",
-                rawTimestamp = System.currentTimeMillis() - 1000 * 60 * 69
-            )
-        )
-        _accessEvents.value = initialEvents
+        // Default clean state: no pre-populated fake access events
+        val initialEvents = emptyList<AccessEvent>()
+        _accessEvents.value = emptyList()
 
         // Real-time Firestore Cloud Synchronization setup
         if (firestoreRepo.isAvailable) {

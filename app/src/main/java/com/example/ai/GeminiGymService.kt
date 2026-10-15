@@ -166,21 +166,21 @@ class GeminiGymService {
 
         // Smart dynamic blueprint synthesizer matching the design mocks
         val exercises = when {
-            goal.contains("Bulk", ignoreCase = true) || goal.contains("Hypertrophy", ignoreCase = true) -> listOf(
-                Exercise(nombre = "Barbell Bench Press", category = "COMPOUND HEAVY", series = 4, repeticiones = "8-10", loadLbs = 225, isAiRecommended = true),
-                Exercise(nombre = "Incline DB Flyes", category = "ISOLATION", series = 3, repeticiones = "12-15", loadLbs = 45, isAiRecommended = true),
-                Exercise(nombre = "Overhead Barbell Press", category = "DELTOID POWER", series = 4, repeticiones = "8-10", loadLbs = 145, isAiRecommended = true),
-                Exercise(nombre = "Weighted Dips", category = "TRICEP ANABOLIC", series = 3, repeticiones = "10-12", loadLbs = 50, isAiRecommended = true)
+            goal.contains("Bulk", ignoreCase = true) || goal.contains("Hypertrophy", ignoreCase = true) || goal.contains("Hipertrofia", ignoreCase = true) -> listOf(
+                Exercise(nombre = "Press de Banca Plano con Barra", category = "COMPUESTO PESADO", series = 4, repeticiones = "8-10", loadLbs = 185, isAiRecommended = true),
+                Exercise(nombre = "Aperturas Inclinadas con Mancuernas", category = "AISLAMIENTO", series = 3, repeticiones = "12-15", loadLbs = 40, isAiRecommended = true),
+                Exercise(nombre = "Press Militar con Barra", category = "DELTOIDES Y FUERZA", series = 4, repeticiones = "8-10", loadLbs = 115, isAiRecommended = true),
+                Exercise(nombre = "Fondos Lastrados en Paralelas", category = "TRÍCEPS ANABÓLICO", series = 3, repeticiones = "10-12", loadLbs = 35, isAiRecommended = true)
             )
-            goal.contains("Endurance", ignoreCase = true) -> listOf(
-                Exercise(nombre = "Kettlebell Clean & Press", category = "METABOLIC WORK", series = 5, repeticiones = "15-20", loadLbs = 44, isAiRecommended = true),
-                Exercise(nombre = "Pull-Ups (EMOM)", category = "BODYWEIGHT POWER", series = 4, repeticiones = "12", loadLbs = 0, isAiRecommended = true),
-                Exercise(nombre = "Dumbbell Renegade Rows", category = "CORE STABILITY", series = 4, repeticiones = "14", loadLbs = 35, isAiRecommended = true)
+            goal.contains("Endurance", ignoreCase = true) || goal.contains("Resistencia", ignoreCase = true) -> listOf(
+                Exercise(nombre = "Clean & Press con Kettlebell", category = "TRABAJO METABÓLICO", series = 5, repeticiones = "15-20", loadLbs = 35, isAiRecommended = true),
+                Exercise(nombre = "Dominadas Estrictas", category = "PESO CORPORAL", series = 4, repeticiones = "12", loadLbs = 0, isAiRecommended = true),
+                Exercise(nombre = "Remo Renegado con Mancuernas", category = "ESTABILIDAD CORE", series = 4, repeticiones = "14", loadLbs = 30, isAiRecommended = true)
             )
             else -> listOf(
-                Exercise(nombre = "Barbell Deadlift", category = "POSTERIOR CHAIN", series = 4, repeticiones = "6-8", loadLbs = 315, isAiRecommended = true),
-                Exercise(nombre = "Bulgarian Split Squats", category = "HYPERTROPHY UNI", series = 3, repeticiones = "10-12", loadLbs = 60, isAiRecommended = true),
-                Exercise(nombre = "Hanging Leg Raises", category = "CORE ISOLATION", series = 4, repeticiones = "15", loadLbs = 0, isAiRecommended = true)
+                Exercise(nombre = "Peso Muerto Convencional", category = "CADENA POSTERIOR", series = 4, repeticiones = "6-8", loadLbs = 225, isAiRecommended = true),
+                Exercise(nombre = "Sentadilla Búlgara", category = "HIPERTROFIA UNILATERAL", series = 3, repeticiones = "10-12", loadLbs = 50, isAiRecommended = true),
+                Exercise(nombre = "Elevaciones de Piernas Colgado", category = "AISLAMIENTO DE CORE", series = 4, repeticiones = "15", loadLbs = 0, isAiRecommended = true)
             )
         }
 
@@ -188,7 +188,7 @@ class GeminiGymService {
             planId = "plan_ai_" + UUID.randomUUID().toString().take(6),
             userId = "user_selected",
             userName = athleteName,
-            nombre = "AI Blueprint: $goal Focus",
+            nombre = "Plan con IA: Enfoque $goal",
             objetivo = goal,
             frecuenciaSemanal = 4,
             origen = "ia",
@@ -196,7 +196,7 @@ class GeminiGymService {
             sesiones = listOf(
                 WorkoutSession(
                     dia = 1,
-                    focus = "Chest, Shoulders & Triceps Protocol",
+                    focus = "Protocolo de Pecho, Hombros y Tríceps",
                     ejercicios = exercises
                 )
             )
@@ -207,11 +207,12 @@ class GeminiGymService {
         targetGoal: String,
         weightLbs: Double
     ): NutritionPlan = withContext(Dispatchers.IO) {
-        val calories = if (targetGoal.contains("Bulk", ignoreCase = true)) 3250 else 2450
-        val surplus = if (targetGoal.contains("Bulk", ignoreCase = true)) 250 else -300
-        val protein = (weightLbs * 1.1).toInt().coerceIn(160, 240)
-        val carbs = if (surplus > 0) 400 else 210
-        val fats = if (surplus > 0) 85 else 60
+        val isBulk = targetGoal.contains("Bulk", ignoreCase = true) || targetGoal.contains("Hipertrofia", ignoreCase = true)
+        val calories = if (isBulk) 3100 else 2350
+        val surplus = if (isBulk) 250 else -300
+        val protein = (weightLbs * 1.05).toInt().coerceIn(150, 220)
+        val carbs = if (surplus > 0) 380 else 200
+        val fats = if (surplus > 0) 80 else 55
 
         NutritionPlan(
             planId = "nutr_ai_" + UUID.randomUUID().toString().take(6),
@@ -221,8 +222,8 @@ class GeminiGymService {
             proteinGrams = protein,
             carbsGrams = carbs,
             fatsGrams = fats,
-            title = if (surplus > 0) "Lean Mass Surplus Protocol" else "Metabolic Shred Directive",
-            subtitle = if (surplus > 0) "+250 kcal Anabolic Window" else "-300 kcal Caloric Deficit",
+            title = if (surplus > 0) "Protocolo de Masa Muscular Limpia" else "Directiva de Definición y Déficit",
+            subtitle = if (surplus > 0) "+250 kcal Ventana Anabólica" else "-300 kcal Déficit Calórico Controlado",
             origen = "ia",
             estado = "activo"
         )

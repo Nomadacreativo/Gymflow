@@ -41,11 +41,11 @@ data class GymUser(
     val fotoKey: String = "",
     val consentimientoBiometricoAt: String = "2026-08-30T15:30:00Z",
     val consentimientoDatosAt: String = "2026-08-30T15:30:00Z",
-    val currentGoal: String = "Hypertrophy",
-    val weightLbs: Double = 182.4,
-    val bodyFatPct: Double = 14.2,
-    val coachProgressPct: Int = 75,
-    val creadoAt: String = "2026-08-30T15:30:00Z"
+    val currentGoal: String = "Hipertrofia Muscular",
+    val weightLbs: Double = 165.0,
+    val bodyFatPct: Double = 14.0,
+    val coachProgressPct: Int = 0,
+    val creadoAt: String = "2026-10-15T00:00:00Z"
 ) {
     val fullName: String get() = "$nombre $apellidos"
     val initials: String get() = "${nombre.take(1)}${apellidos.take(1)}".uppercase()
@@ -53,14 +53,14 @@ data class GymUser(
 
 data class Membership(
     val membershipId: String = UUID.randomUUID().toString(),
-    val planId: String = "plan_monthly_unlimited",
-    val nombrePlan: String = "Monthly Unlimited",
-    val fechaInicio: String = "2026-08-01T00:00:00Z",
-    val fechaFin: String = "2026-09-30T23:59:59Z",
+    val planId: String = "plan_mensual_ilimitado",
+    val nombrePlan: String = "Membresía Ilimitada",
+    val fechaInicio: String = "2026-10-01T00:00:00Z",
+    val fechaFin: String = "2026-12-31T23:59:59Z",
     val estado: String = "activa", // "activa" | "por_vencer" | "vencida" | "suspendida" | "cancelada"
     val renovacionAuto: Boolean = false,
     val creadoPor: String = "staff_user_456",
-    val price: Double = 89.00
+    val price: Double = 49.99
 )
 
 data class PlanCatalog(
@@ -76,13 +76,13 @@ data class PlanCatalog(
 
 data class AccessEvent(
     val eventId: String = "evt_" + UUID.randomUUID().toString().take(8),
-    val gymId: String = "gym_abc_123",
+    val gymId: String = "gym_principal",
     val userId: String? = null,
     val userName: String = "",
     val userPhoto: String = "",
-    val planName: String = "Pro Member",
+    val planName: String = "Membresía Ilimitada",
     val deviceId: String = "device_lobby_01",
-    val deviceName: String = "ZKTeco Main Gate",
+    val deviceName: String = "Torniquete Principal SpeedGate",
     val tipo: String = "entrada", // "entrada" | "salida" | "denegado"
     val metodo: String = "huella", // "huella" | "qr" | "manual"
     val estado: String = "permitido", // "permitido" | "denegado"
@@ -94,7 +94,7 @@ data class AccessEvent(
 data class Exercise(
     val id: String = UUID.randomUUID().toString(),
     val nombre: String,
-    val category: String = "Compound Heavy",
+    val category: String = "Compuesto Pesado",
     val series: Int,
     val repeticiones: String,
     val loadLbs: Int,
@@ -104,36 +104,36 @@ data class Exercise(
 
 data class WorkoutSession(
     val dia: Int,
-    val focus: String = "Chest & Triceps Focus",
+    val focus: String = "Enfoque Pecho y Tríceps",
     val ejercicios: List<Exercise>
 )
 
 data class TrainingPlan(
     val planId: String = UUID.randomUUID().toString(),
-    val gymId: String = "gym_abc_123",
+    val gymId: String = "gym_principal",
     val userId: String,
     val userName: String = "",
-    val nombre: String = "Hypertrophy Push",
+    val nombre: String = "Plan de Hipertrofia Muscular",
     val objetivo: String = "hipertrofia",
     val frecuenciaSemanal: Int = 4,
-    val origen: String = "admin", // "admin" | "ia"
+    val origen: String = "ia", // "admin" | "ia"
     val estado: String = "activo", // "activo" | "propuesto" | "en_revision" | "rechazado"
     val sesiones: List<WorkoutSession>,
-    val creadoAt: String = "2026-08-31T00:00:00Z"
+    val creadoAt: String = "2026-10-15T00:00:00Z"
 )
 
 data class NutritionPlan(
     val planId: String = UUID.randomUUID().toString(),
-    val gymId: String = "gym_abc_123",
+    val gymId: String = "gym_principal",
     val userId: String,
-    val dailyTargetKcal: Int = 3250,
+    val dailyTargetKcal: Int = 2800,
     val surplusKcal: Int = 250,
-    val proteinGrams: Int = 220,
-    val carbsGrams: Int = 400,
-    val fatsGrams: Int = 85,
-    val title: String = "Lean Muscle Fuel",
-    val subtitle: String = "High protein anabolic protocol",
-    val origen: String = "admin", // "admin" | "ia"
+    val proteinGrams: Int = 180,
+    val carbsGrams: Int = 320,
+    val fatsGrams: Int = 75,
+    val title: String = "Nutrición para Masa Muscular",
+    val subtitle: String = "Protocolo anabólico alto en proteínas",
+    val origen: String = "ia", // "admin" | "ia"
     val estado: String = "activo"
 )
 

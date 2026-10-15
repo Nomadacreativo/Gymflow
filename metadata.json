@@ -1,6 +1,6 @@
 {
   "name": "Gymflow",
-  "description": "Next-generation gym management, real-time access control, AI-powered coach blueprints, and athlete companion app.",
+  "description": "Gestión de gimnasio de nueva generación, control de acceso en tiempo real, planes con IA de entrenador y aplicación para atletas.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

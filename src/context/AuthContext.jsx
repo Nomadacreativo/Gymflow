@@ -19,9 +19,8 @@ export function AuthProvider({ children }) {
 
     async function loadSession() {
       try {
-        const {
-          data: { session: existingSession },
-        } = await supabase.auth.getSession()
+        const res = await supabase.auth.getSession()
+        const existingSession = res?.data?.session ?? null
 
         if (mounted) {
           setSession(existingSession)
@@ -30,7 +29,7 @@ export function AuthProvider({ children }) {
           setLoading(false)
         }
       } catch (err) {
-        console.error('Error al cargar sesión de Supabase:', err)
+        console.warn('Sesión previa no disponible:', err)
         if (mounted) {
           setLoading(false)
         }
@@ -39,17 +38,23 @@ export function AuthProvider({ children }) {
 
     loadSession()
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession)
-      setUser(nextSession?.user ?? null)
-      setLoading(false)
-    })
+    let unsubscribe = null
+    try {
+      const authListener = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        setSession(nextSession)
+        setUser(nextSession?.user ?? null)
+        setLoading(false)
+      })
+      unsubscribe = authListener?.data?.subscription?.unsubscribe
+    } catch (e) {
+      console.warn('onAuthStateChange listener fallback:', e)
+    }
 
     return () => {
       mounted = false
-      subscription?.unsubscribe?.()
+      if (typeof unsubscribe === 'function') {
+        unsubscribe()
+      }
     }
   }, [])
 

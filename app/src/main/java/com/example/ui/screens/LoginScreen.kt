@@ -94,8 +94,8 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     var isRegisterMode by remember { mutableStateOf(false) }
-    var emailOrUser by remember { mutableStateOf("carlos.silva@gymflow.io") }
-    var password by remember { mutableStateOf("••••••••") }
+    var emailOrUser by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var nombre by remember { mutableStateOf("") }
     var apellidos by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
@@ -530,64 +530,6 @@ fun LoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Acceso Rápido Demo por Perfil en Negro / Morado
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(JetBlack)
-                            .border(1.dp, DeepPurpleBorder, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Acceso Rápido Demo por Perfil:",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = MutedPurpleText,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            listOf(
-                                Triple("Socio", UserRole.MEMBER, "carlos.silva@gymflow.io"),
-                                Triple("Admin", UserRole.ADMIN, "admin@gymflow.io"),
-                                Triple("Recepción", UserRole.STAFF, "recepcion@gymflow.io"),
-                                Triple("Coach", UserRole.TRAINER, "coach.marta@gymflow.io")
-                            ).forEach { (label, role, demoEmail) ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selectedRole == role) DeepPurplePill else DeepPurpleDark)
-                                        .border(
-                                            width = 1.dp,
-                                            color = if (selectedRole == role) ElectricLime else DeepPurpleBorder,
-                                            shape = RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable {
-                                            selectedRole = role
-                                            emailOrUser = demoEmail
-                                            onLogin(demoEmail, "••••••••", role)
-                                        }
-                                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 11.sp,
-                                            fontWeight = if (selectedRole == role) FontWeight.Bold else FontWeight.Normal
-                                        ),
-                                        color = if (selectedRole == role) ElectricLime else Color.White
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
