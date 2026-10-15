@@ -30,10 +30,12 @@ import {
   Sliders,
   Check,
   AlertTriangle,
-  X
+  X,
+  LayoutDashboard
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
 import Login from './components/Login';
+import GymDashboard from './components/GymDashboard';
 import { getAccessLogs, recordAccessLog, clearLocalAccessLogs } from './services/gymAccess';
 
 export default function App() {
@@ -57,8 +59,8 @@ export default function App() {
   const [recentAccesses, setRecentAccesses] = useState([]);
   const [isLoadingLogs, setIsLoadingLogs] = useState(true);
 
-  // Tab Navigation: 'overview' | 'ai' | 'hardware'
-  const [selectedTab, setSelectedTab] = useState('overview');
+  // Tab Navigation: 'dashboard' | 'overview' | 'ai' | 'hardware'
+  const [selectedTab, setSelectedTab] = useState('dashboard');
 
   // Gemini AI Coach Interactive State
   const [aiGoal, setAiGoal] = useState('hypertrophy'); // 'hypertrophy' | 'cutting' | 'strength' | 'endurance'
@@ -233,7 +235,7 @@ export default function App() {
               src="/flow_logo.svg" 
               alt="Logotipo Oficial de Gymflow" 
               className="h-9 w-auto object-contain cursor-pointer"
-              onClick={() => setSelectedTab('overview')}
+              onClick={() => setSelectedTab('dashboard')}
             />
             <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-[#c3f400]/20 text-[#c3f400] border border-[#c3f400]/40">
               PRO v1.0
@@ -242,6 +244,17 @@ export default function App() {
 
           {/* Desktop Tab Switcher */}
           <nav className="hidden md:flex items-center space-x-2 bg-[#1a0046]/80 p-1 rounded-full border border-[#35007f]">
+            <button 
+              onClick={() => setSelectedTab('dashboard')} 
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-2 ${
+                selectedTab === 'dashboard' 
+                  ? 'bg-[#c3f400] text-[#140039] shadow-glow-lime' 
+                  : 'text-[#c4c9ac] hover:text-white'
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Panel Principal</span>
+            </button>
             <button 
               onClick={() => setSelectedTab('overview')} 
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-2 ${
@@ -320,6 +333,15 @@ export default function App() {
         {/* Mobile Tab Bar */}
         <div className="md:hidden flex items-center justify-around border-t border-white/10 px-2 py-2 bg-[#1a0046]/95">
           <button
+            onClick={() => setSelectedTab('dashboard')}
+            className={`flex-1 py-1.5 text-xs font-bold rounded-xl flex items-center justify-center space-x-1.5 transition-colors ${
+              selectedTab === 'dashboard' ? 'bg-[#c3f400] text-[#140039]' : 'text-[#c4c9ac]'
+            }`}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            <span>Panel</span>
+          </button>
+          <button
             onClick={() => setSelectedTab('overview')}
             className={`flex-1 py-1.5 text-xs font-bold rounded-xl flex items-center justify-center space-x-1.5 transition-colors ${
               selectedTab === 'overview' ? 'bg-[#c3f400] text-[#140039]' : 'text-[#c4c9ac]'
@@ -352,6 +374,21 @@ export default function App() {
       {/* Main Container */}
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         
+        {/* TAB 0: DASHBOARD / PANEL PRINCIPAL */}
+        {selectedTab === 'dashboard' && (
+          <GymDashboard
+            user={user}
+            recentAccesses={recentAccesses}
+            onNavigateTab={(tab) => setSelectedTab(tab)}
+            onSimulateScan={handleSimulateScan}
+            isSimulatingScan={isSimulatingScan}
+            onTriggerRelay={handleTriggerRelay}
+            manualRelayActive={manualRelayActive}
+            onOpenAuthModal={() => setShowAuthModal(true)}
+            onOpenDownloadModal={() => setShowDownloadModal(true)}
+          />
+        )}
+
         {/* TAB 1: OVERVIEW / CONTROL DE ACCESO */}
         {selectedTab === 'overview' && (
           <div className="space-y-12">

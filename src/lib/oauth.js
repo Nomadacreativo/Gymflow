@@ -152,7 +152,8 @@ export async function validateIdToken(idToken, clientId = OAUTH_CONFIG.clientId)
     // Verificación estricta de reclamaciones OIDC
     if (unverifiedPayload.iss && unverifiedPayload.iss !== OAUTH_CONFIG.issuer) {
       throw new Error(
-        `Issuer inválido: esperado "${OAUTH_CONFIG.issuer}", recibido "${unverifiedPayload.iss}"`
+        `Issuer inválido: esperado "${OAUTH_CONFIG.issuer}", recibido "${unverifiedPayload.iss}"`,
+        { cause: jwksErr }
       );
     }
 
