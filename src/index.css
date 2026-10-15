@@ -2,11 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #0D0221;
+  --bg-surface-1: #180736;
+  --bg-surface-2: #240E4B;
+  --accent-primary: #CCFF00;
+  --accent-secondary: #00E5FF;
+}
+
 @layer base {
   body {
-    background-color: #140039;
+    background-color: #0D0221;
     color: #eaddff;
     overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   }
 }
 

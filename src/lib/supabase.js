@@ -17,8 +17,8 @@ function sanitizeUrl(val) {
   return clean;
 }
 
-const defaultUrl = 'https://mcsnngtokkluyfgjtnyv.supabase.co';
-const defaultKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jc25uZ3Rva2tsdXlmZ2p0bnl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDAwMDAwMDAsImV4cCI6MjA1NTYwMDAwMH0.default_anon_key';
+const defaultUrl = 'https://igcmvzwwowdrvbujjvmk.supabase.co';
+const defaultKey = 'sb_publishable_GxavaevJYilJMev9n_kS-w_Q1zP01ps';
 
 const parsedUrl = sanitizeUrl(import.meta.env.VITE_SUPABASE_URL);
 const parsedKey = sanitizeKey(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) || sanitizeKey(import.meta.env.VITE_SUPABASE_ANON_KEY);
