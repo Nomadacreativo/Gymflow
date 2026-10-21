@@ -35,11 +35,17 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Prepare gymflow.apk for distribution
+        run: |
+          mkdir -p dist-apk public/downloads
+          cp app/build/outputs/apk/debug/*.apk dist-apk/gymflow.apk
+          cp dist-apk/gymflow.apk public/downloads/gymflow.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gymflow-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: gymflow.apk
+          path: dist-apk/gymflow.apk
           retention-days: 14
 
       - name: Deploy to Hostinger via FTP
@@ -51,5 +57,6 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: app/build/outputs/apk/debug/
+          local-dir: dist-apk/
           server-dir: /public_html/descargas/
+
