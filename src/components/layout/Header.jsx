@@ -1,29 +1,28 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useRole } from '../../context/RoleContext';
-import RoleSelector from './RoleSelector';
+import { useRole, ROLES } from '../../context/RoleContext';
 import { 
   Download, 
   Menu, 
-  LogIn, 
   LogOut, 
   User, 
   ShieldCheck, 
   Smartphone,
-  Sparkles
+  ChevronRight,
+  ShieldAlert
 } from 'lucide-react';
 
-export default function Header({ onToggleSidebar, onOpenAuthModal, onOpenDownloadModal }) {
+export default function Header({ onToggleSidebar, onOpenDownloadModal }) {
   const { user, signOut } = useAuth();
-  const { currentRole, isMember } = useRole();
+  const { currentRole, switchRole, isAuthorizedAdmin, isUser } = useRole();
 
   return (
     <header className="sticky top-0 z-40 bg-[#0D0221]/90 border-b border-white/10 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
         
-        {/* Left Section: Logo & Mobile Toggle */}
+        {/* Sección Izquierda: Logotipo e Identidad */}
         <div className="flex items-center space-x-3 sm:space-x-4">
-          {!isMember && (
+          {!isUser && (
             <button
               onClick={onToggleSidebar}
               className="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors"
@@ -37,24 +36,44 @@ export default function Header({ onToggleSidebar, onOpenAuthModal, onOpenDownloa
             <img 
               src="/flow_logo.svg" 
               alt="Logotipo Oficial de Gymflow" 
-              className="h-8 sm:h-9 w-auto object-contain cursor-pointer"
+              className="h-8 sm:h-9 w-auto object-contain"
             />
-            <span className="hidden sm:inline-block text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#180736] text-[#CCFF00] border border-[#CCFF00]/40 tracking-wider">
-              GYMFLOW PRO
-            </span>
+            <div className="flex flex-col">
+              <span className="text-xs sm:text-sm font-audiowide text-white tracking-wider">
+                GYMFLOW
+              </span>
+              <span className="text-[10px] font-mono uppercase text-[#CCFF00]">
+                {isUser ? 'Perfil de usuario' : 'Gestión de Dirección'}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Center Section: Selector de Modo Demo / Rol Activo */}
+        {/* Sección Central: Alternador Exclusivo para Administrador Autorizado */}
         <div className="flex items-center">
-          <RoleSelector />
+          {isAuthorizedAdmin && (
+            <button
+              type="button"
+              onClick={() => switchRole(isUser ? ROLES.ADMIN : ROLES.USER)}
+              className="px-3 py-1.5 rounded-full text-xs font-mono font-bold border transition-all flex items-center space-x-1.5 bg-[#180736] text-[#00E5FF] border-[#00E5FF]/40 hover:bg-[#240E4B]"
+              title="Alternar entre Perfil de Usuario y Panel Administrativo"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {isUser ? 'Ir a Panel de Dirección' : 'Volver a Perfil de Usuario'}
+              </span>
+              <span className="sm:hidden">
+                {isUser ? 'Dirección' : 'Perfil'}
+              </span>
+            </button>
+          )}
         </div>
 
-        {/* Right Section: CTAs with Strict Hierarchy */}
+        {/* Sección Derecha: Usuario y CTA Ghost "Descargar APK" */}
         <div className="flex items-center space-x-2 sm:space-x-3">
           
-          {/* User Authentication Status */}
-          {user ? (
+          {/* Identificación de Usuario y Cerrar Sesión */}
+          {user && (
             <div className="flex items-center space-x-2 bg-[#180736] border border-white/15 px-3 py-1.5 rounded-full">
               <div className="w-7 h-7 rounded-full bg-[#CCFF00] text-[#0D0221] font-black flex items-center justify-center text-xs">
                 {user.email ? user.email.charAt(0).toUpperCase() : 'U'}
@@ -72,18 +91,9 @@ export default function Header({ onToggleSidebar, onOpenAuthModal, onOpenDownloa
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
-          ) : (
-            <button
-              onClick={onOpenAuthModal}
-              className="inline-flex items-center space-x-1.5 bg-white/5 hover:bg-white/10 text-white border border-white/15 px-3 sm:px-4 py-2 rounded-full font-semibold text-xs transition-all"
-            >
-              <LogIn className="w-4 h-4 text-[#CCFF00]" />
-              <span className="hidden sm:inline">Iniciar Sesión</span>
-              <span className="sm:hidden">Acceso</span>
-            </button>
           )}
 
-          {/* CTA "Descargar APK" con Estilo Outline / Ghost Estricto (No compite con CTA sólido #CCFF00) */}
+          {/* CTA Ghost "Descargar APK" */}
           <button 
             type="button"
             onClick={onOpenDownloadModal}

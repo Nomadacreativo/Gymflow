@@ -1,0 +1,6 @@
+{
+  "summary":  "Plan de implementación para la auditoría integral, remediación de vulnerabilidades, eliminación de datos de prueba y reestructuración completa de la experiencia de usuario: sustitución del panel público por pantalla inicial de Inicio de Sesión / Registro con pestañas, ocultación estricta de submenús de administración y staff, y consolidación del 'Perfil de usuario' con todos sus módulos y optimización del renderizado en AI Studio.",
+  "updatedAt":  "2026-10-20T23:43:59.212535156Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

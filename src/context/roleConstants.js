@@ -1,17 +1,35 @@
 export const ROLES = {
+  USER: 'USER',
   ADMIN: 'ADMIN',
-  STAFF: 'STAFF',
-  MEMBER: 'MEMBER'
+  STAFF: 'STAFF'
 };
 
+export const USER_NAV_ITEMS = [
+  { id: 'pase', label: 'Pase Digital QR', category: 'Acceso' },
+  { id: 'reloj', label: 'Cronómetro & Reloj', category: 'Entrenamiento' },
+  { id: 'coach', label: 'Gemini AI Coach & Nutrición', category: 'Nutrición' },
+  { id: 'progreso', label: 'Mi Progreso', category: 'Evolución' },
+  { id: 'perfil', label: 'Datos del Usuario & Suscripción', category: 'Cuenta' },
+];
+
 export const ROLES_CONFIG = {
+  [ROLES.USER]: {
+    id: ROLES.USER,
+    name: 'Perfil de usuario',
+    shortLabel: 'Perfil de usuario',
+    badge: 'Atleta Verificado',
+    badgeColor: 'bg-[#CCFF00] text-[#0D0221]',
+    description: 'Acceso completo a tu credencial QR viva, cronómetro, entrenador con IA, nutrición y progreso.',
+    defaultView: 'pase',
+    navItems: USER_NAV_ITEMS
+  },
   [ROLES.ADMIN]: {
     id: ROLES.ADMIN,
     name: 'Administrador (Dueño)',
     shortLabel: 'ADMIN',
-    badge: 'Control Total',
+    badge: 'Dirección General',
     badgeColor: 'bg-[#CCFF00] text-[#0D0221]',
-    description: 'Gestión financiera, MRR, aforo general, empleados, hardware ZKTeco y configuración del club.',
+    description: 'Gestión financiera, aforo general, empleados y terminales ZKTeco en red local.',
     defaultView: 'panel',
     navItems: [
       { id: 'panel', label: 'Panel Principal', category: 'Gestión' },
@@ -30,7 +48,7 @@ export const ROLES_CONFIG = {
     shortLabel: 'STAFF',
     badge: 'Recepción & Accesos',
     badgeColor: 'bg-[#00E5FF] text-[#0D0221]',
-    description: 'Control de accesos en vivo, enrolamiento biométrico rápido, cobro en caja y pulso de torniquete.',
+    description: 'Control de accesos en vivo, enrolamiento ZKTeco rápido, cobro en mostrador y pulso relé.',
     defaultView: 'acceso',
     navItems: [
       { id: 'acceso', label: 'Control de Acceso en Vivo', category: 'Torniquetes', highlight: true },
@@ -39,21 +57,6 @@ export const ROLES_CONFIG = {
       { id: 'rele', label: 'Pulso Relé Torniquete', category: 'Hardware', actionBtn: true },
       { id: 'miembros', label: 'Consulta de Miembros', category: 'Socios' },
       { id: 'calendar', label: 'Google Calendar (Clases)', category: 'Clases' },
-    ]
-  },
-  [ROLES.MEMBER]: {
-    id: ROLES.MEMBER,
-    name: 'Socio (Atleta)',
-    shortLabel: 'SOCIO',
-    badge: 'Portal Personal',
-    badgeColor: 'bg-white/10 text-[#CCFF00] border border-[#CCFF00]/40',
-    description: 'Pase digital dinámico QR, reloj de series y descanso, coach de entrenamiento Gemini AI y progreso.',
-    defaultView: 'pase',
-    navItems: [
-      { id: 'pase', label: 'Pase Digital QR' },
-      { id: 'reloj', label: 'Reloj de Entrenamiento' },
-      { id: 'coach', label: 'Gemini AI Coach' },
-      { id: 'progreso', label: 'Mi Progreso' },
     ]
   }
 };

@@ -83,12 +83,14 @@ describe('Pruebas de Autenticación de Gymflow', () => {
   });
 
   test('Prueba 3: Inicio de sesión con Correo y Contraseña válidos', () => {
-    // Probar cuenta preconfigurada socio@gymflow.io
+    // Registrar primero usuario de prueba
+    registerLocalUser('socio@gymflow.io', 'Password123!', { nombre: 'Carlos', apellidos: 'Silva' });
+
     const loginRes = loginLocalUser('socio@gymflow.io', 'Password123!');
     assert.equal(loginRes.error, null, 'Inicio de sesión con credenciales válidas debe tener éxito');
     assert.ok(loginRes.user, 'Debe retornar el usuario');
     assert.equal(loginRes.user.email, 'socio@gymflow.io');
-    assert.equal(loginRes.user.displayName, 'Carlos Silva (Socio)');
+    assert.equal(loginRes.user.displayName, 'Carlos Silva');
 
     // Verificar persistencia de sesión
     const saved = getSavedSession();
@@ -97,6 +99,7 @@ describe('Pruebas de Autenticación de Gymflow', () => {
   });
 
   test('Prueba 4: Rechazo con Contraseña Incorrecta', () => {
+    registerLocalUser('socio@gymflow.io', 'Password123!');
     const failedRes = loginLocalUser('socio@gymflow.io', 'PasswordErroneo!');
     assert.equal(failedRes.user, null, 'No debe retornar usuario con contraseña errónea');
     assert.ok(failedRes.error, 'Debe retornar error');
@@ -111,6 +114,7 @@ describe('Pruebas de Autenticación de Gymflow', () => {
   });
 
   test('Prueba 6: Cerrar Sesión y Limpieza de Almacenamiento', () => {
+    registerLocalUser('admin@gymflow.io', 'Admin123!');
     loginLocalUser('admin@gymflow.io', 'Admin123!');
     assert.ok(getSavedSession(), 'Debe haber sesión antes de cerrar sesión');
 
@@ -119,6 +123,7 @@ describe('Pruebas de Autenticación de Gymflow', () => {
   });
 
   test('Prueba 7: Solicitud de Restablecimiento de Contraseña', () => {
+    registerLocalUser('socio@gymflow.io', 'Password123!');
     const validReset = requestPasswordResetLocal('socio@gymflow.io');
     assert.equal(validReset.error, null);
     assert.equal(validReset.success, true);

@@ -29,10 +29,23 @@ import {
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      return getSavedSession();
+    } catch {
+      return null;
+    }
+  });
+  const [session, setSession] = useState(() => {
+    try {
+      const saved = getSavedSession();
+      return saved ? { user: saved, provider: saved.provider || 'local' } : null;
+    } catch {
+      return null;
+    }
+  });
   const [oauthData, setOauthData] = useState(getStoredOAuthSession());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   // Normalizar el objeto de usuario de Firebase
   function normalizeFirebaseUser(fbUser) {

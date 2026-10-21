@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { ROLES, ROLES_CONFIG } from './roleConstants';
+import { ROLES, ROLES_CONFIG, USER_NAV_ITEMS } from './roleConstants';
 import { 
   LayoutDashboard, 
   Users, 
@@ -16,12 +16,20 @@ import {
   QrCode, 
   Timer, 
   Sparkles, 
-  TrendingUp 
+  TrendingUp, 
+  User, 
+  ShieldCheck 
 } from 'lucide-react';
+import { useAuth } from './AuthContext';
 
 export { ROLES, ROLES_CONFIG };
 
 const ICON_MAP = {
+  pase: QrCode,
+  reloj: Timer,
+  coach: Sparkles,
+  progreso: TrendingUp,
+  perfil: User,
   panel: LayoutDashboard,
   miembros: Users,
   calendar: Calendar,
@@ -34,10 +42,6 @@ const ICON_MAP = {
   enrolamiento: UserPlus,
   caja: ShoppingCart,
   rele: Zap,
-  pase: QrCode,
-  reloj: Timer,
-  coach: Sparkles,
-  progreso: TrendingUp,
 };
 
 // Adjuntar iconos a la configuración
@@ -48,7 +52,7 @@ export const ROLES_CONFIG_WITH_ICONS = Object.fromEntries(
       ...roleVal,
       navItems: roleVal.navItems.map(item => ({
         ...item,
-        icon: ICON_MAP[item.id] || LayoutDashboard
+        icon: ICON_MAP[item.id] || User
       }))
     }
   ])
@@ -57,34 +61,39 @@ export const ROLES_CONFIG_WITH_ICONS = Object.fromEntries(
 const RoleContext = createContext(null);
 
 export function RoleProvider({ children }) {
-  const [currentRole, setCurrentRole] = useState(() => {
-    try {
-      const saved = localStorage.getItem('gymflow_demo_role');
-      if (saved && ROLES_CONFIG_WITH_ICONS[saved]) {
-        return saved;
-      }
-    } catch {
-      // Ignorar fallo de almacenamiento
-    }
-    return ROLES.ADMIN;
-  });
+  const { user } = useAuth();
 
-  const [activeView, setActiveView] = useState(() => {
-    return ROLES_CONFIG_WITH_ICONS[currentRole]?.defaultView || 'panel';
-  });
+  // Comprobar si el usuario actual es administrador autorizado
+  const isAuthorizedAdmin = Boolean(
+    user?.email && (
+      user.email.toLowerCase() === 'inoxone.art@gmail.com' ||
+      user.role === 'Administrador' ||
+      user.email.toLowerCase().startsWith('admin@')
+    )
+  );
+
+  // Por defecto, todos los usuarios están en el "Perfil de usuario" (USER)
+  const [currentRole, setCurrentRole] = useState(ROLES.USER);
+  const [activeView, setActiveView] = useState('pase');
 
   const [relayFeedback, setRelayFeedback] = useState(null);
   const [manualRelayActive, setManualRelayActive] = useState(false);
 
+  // Si el usuario cambia o no es admin, forzar Rol USER
   useEffect(() => {
-    try {
-      localStorage.setItem('gymflow_demo_role', currentRole);
-    } catch {
-      // Ignorar fallo de almacenamiento
+    if (!isAuthorizedAdmin && currentRole !== ROLES.USER) {
+      setCurrentRole(ROLES.USER);
+      setActiveView('pase');
     }
-  }, [currentRole]);
+  }, [user, isAuthorizedAdmin, currentRole]);
 
   const switchRole = (newRole) => {
+    // Solo permitir cambiar de rol a ADMIN o STAFF si es administrador autorizado
+    if ((newRole === ROLES.ADMIN || newRole === ROLES.STAFF) && !isAuthorizedAdmin) {
+      setCurrentRole(ROLES.USER);
+      setActiveView('pase');
+      return;
+    }
     if (!ROLES_CONFIG_WITH_ICONS[newRole]) return;
     setCurrentRole(newRole);
     setActiveView(ROLES_CONFIG_WITH_ICONS[newRole].defaultView);
@@ -99,11 +108,6 @@ export function RoleProvider({ children }) {
     }, 4000);
   };
 
-  const isRole = (role) => currentRole === role;
-  const isOwner = currentRole === ROLES.ADMIN;
-  const isStaff = currentRole === ROLES.STAFF;
-  const isMember = currentRole === ROLES.MEMBER;
-
   return (
     <RoleContext.Provider
       value={{
@@ -111,12 +115,12 @@ export function RoleProvider({ children }) {
         switchRole,
         activeView,
         setActiveView,
-        roleConfig: ROLES_CONFIG_WITH_ICONS[currentRole],
+        roleConfig: ROLES_CONFIG_WITH_ICONS[currentRole] || ROLES_CONFIG_WITH_ICONS[ROLES.USER],
         allRoles: ROLES_CONFIG_WITH_ICONS,
-        isRole,
-        isOwner,
-        isStaff,
-        isMember,
+        isAuthorizedAdmin,
+        isUser: currentRole === ROLES.USER,
+        isOwner: currentRole === ROLES.ADMIN,
+        isStaff: currentRole === ROLES.STAFF,
         triggerManualRelay,
         manualRelayActive,
         relayFeedback,
