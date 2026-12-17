@@ -1,125 +1,35 @@
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-
-const STORAGE_KEY = 'gymflow_access_history';
+import { apiRequest } from './apiClient';
 
 /**
- * Obtiene el historial de accesos guardado localmente en el dispositivo
+ * Obtiene logs de acceso paginados y sesiones activas reales desde /api/access/logs
  */
-export function getStoredLocalLogs() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+export async function getAccessLogs({ page = 1, limit = 20 } = {}) {
+  return apiRequest('/api/access/logs', {
+    method: 'GET',
+    query: { page, limit }
+  });
 }
 
 /**
- * Guarda un registro de acceso en el almacenamiento local
+ * Emite un código QR firmado con HMAC-SHA256 de corta duración desde /api/access/qr-issue
  */
-export function saveStoredLocalLog(logItem) {
-  try {
-    const existing = getStoredLocalLogs();
-    const updated = [logItem, ...existing].slice(0, 30);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    return updated;
-  } catch {
-    return [];
-  }
+export async function issueSignedQrPass(memberId = null) {
+  return apiRequest('/api/access/qr-issue', {
+    method: 'POST',
+    body: memberId ? { member_id: memberId } : {}
+  });
 }
 
 /**
- * Borra el historial de accesos local (para restablecer datos limpios)
+ * Valida un código QR firmado en servidor (/api/access/verify) registrando ENTRADA o SALIDA real
  */
-export function clearLocalAccessLogs() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignorar
-  }
-}
-
-/**
- * Consulta registros de accesos a torniquetes en Supabase con fallback local
- */
-export async function getAccessLogs(limit = 10) {
-  const localLogs = getStoredLocalLogs();
-
-  if (!isSupabaseConfigured) {
-    return localLogs;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('access_logs')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(limit);
-
-    if (error) {
-      return localLogs;
+export async function verifySignedQrPass({ token, terminalName = 'Torniquete Principal', eventType = undefined }) {
+  return apiRequest('/api/access/verify', {
+    method: 'POST',
+    body: {
+      token,
+      terminal_name: terminalName,
+      ...(eventType ? { event_type: eventType } : {})
     }
-
-    if (Array.isArray(data) && data.length > 0) {
-      // Formatear al esquema de la interfaz
-      return data.map(item => ({
-        id: item.id?.toString() || String(Date.now()),
-        user: item.user_name || item.user_id || 'Socio',
-        role: item.role || 'Socio',
-        time: item.created_at ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Reciente',
-        type: item.terminal || 'Entrada Torniquete #1',
-        status: item.status || 'Permitido'
-      }));
-    }
-
-    return localLogs;
-  } catch (err) {
-    console.warn('Tabla access_logs no disponible en Supabase, utilizando almacenamiento local:', err.message);
-    return localLogs;
-  }
-}
-
-/**
- * Registra un nuevo evento de pase en Supabase y localmente
- */
-export async function recordAccessLog({ userId, userName, role, terminal, status }) {
-  const localLogItem = {
-    id: Date.now().toString(),
-    user: userName || 'Socio',
-    role: role || 'Socio Pro',
-    time: 'Justo ahora',
-    type: terminal || 'Entrada Torniquete #1',
-    status: status || 'Permitido'
-  };
-
-  // Guardar en almacenamiento local primero para disponibilidad inmediata
-  saveStoredLocalLog(localLogItem);
-
-  if (!isSupabaseConfigured) {
-    return [localLogItem];
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('access_logs')
-      .insert([
-        {
-          user_id: userId,
-          user_name: userName,
-          role,
-          terminal,
-          status,
-          created_at: new Date().toISOString()
-        }
-      ])
-      .select();
-
-    if (error) {
-      console.warn('Registro guardado en local. Fallo inserción en Supabase:', error.message);
-    }
-    return data || [localLogItem];
-  } catch (err) {
-    console.warn('No se pudo insertar en access_logs de Supabase, guardado solo en local:', err.message);
-    return [localLogItem];
-  }
+  });
 }

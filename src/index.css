@@ -8,17 +8,21 @@
   --bg-surface-2: #240E4B;
   --accent-primary: #CCFF00;
   --accent-secondary: #00E5FF;
+  --status-allowed: #00E676;
+  --status-warning: #FFAB00;
+  --status-denied: #FF1744;
 }
 
 @layer base {
-  html, body {
-    background-color: #0D0221;
+  html,
+  body {
+    background-color: var(--bg-canvas);
     color: #eaddff;
     min-height: 100vh;
     width: 100%;
     margin: 0;
     padding: 0;
-    font-family: 'Lexend', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Lexend', sans-serif;
   }
 
   #root {
@@ -27,6 +31,19 @@
     flex-direction: column;
     width: 100%;
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes scanline {
@@ -42,32 +59,32 @@
   animation: scanline 2.5s linear infinite;
 }
 
-.glass-panel {
-  background: rgba(24, 7, 54, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.glass-panel-highlight {
-  background: rgba(36, 14, 75, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(204, 255, 0, 0.4);
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out both;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D0221;
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #240E4B;
+  background: var(--bg-surface-2);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #CCFF00;
+  background: var(--accent-primary);
 }

@@ -1,24 +1,21 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LogIn, 
-  UserPlus, 
-  Mail, 
-  Lock, 
-  User, 
-  Phone, 
-  CheckCircle2, 
-  AlertCircle, 
-  Download, 
-  ShieldCheck, 
-  ArrowRight,
-  Sparkles,
-  Smartphone
+import {
+  LogIn,
+  UserPlus,
+  Mail,
+  Lock,
+  User,
+  Phone,
+  CheckCircle2,
+  AlertCircle,
+  Download,
+  ShieldCheck
 } from 'lucide-react';
 
 export default function AuthScreen({ onOpenDownloadModal }) {
-  const { signIn, signUp, signInWithGoogle, sendPasswordReset } = useAuth();
-  
+  const { signIn, signUp, signInWithGoogle, sendPasswordReset, isConfigured } = useAuth();
+
   const [activeTab, setActiveTab] = useState('login'); // 'login' | 'register'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,14 +28,12 @@ export default function AuthScreen({ onOpenDownloadModal }) {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  // Modal para restablecer contraseña
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotMessage, setForgotMessage] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState(false);
 
-  // Manejo de Google Sign-In
   const handleGoogleAuth = async () => {
     setMessage('');
     setIsError(false);
@@ -57,7 +52,6 @@ export default function AuthScreen({ onOpenDownloadModal }) {
     }
   };
 
-  // Manejo de Login / Registro
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
@@ -69,7 +63,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
         const res = await signIn(email, password);
         if (res.error) {
           setIsError(true);
-          setMessage(res.error.message || 'Error al iniciar sesión.');
+          setMessage(res.error.message || 'Credenciales inválidas.');
         }
       } else {
         const metadata = {
@@ -82,6 +76,9 @@ export default function AuthScreen({ onOpenDownloadModal }) {
         if (res.error) {
           setIsError(true);
           setMessage(res.error.message || 'Error al registrar la cuenta.');
+        } else if (res.requiresConfirmation) {
+          setIsError(false);
+          setMessage('Cuenta creada. Revisa tu correo electrónico para confirmar tu acceso.');
         }
       }
     } catch (err) {
@@ -92,7 +89,6 @@ export default function AuthScreen({ onOpenDownloadModal }) {
     }
   };
 
-  // Restablecer contraseña
   const handleForgotSubmit = async (e) => {
     e.preventDefault();
     setForgotMessage('');
@@ -104,7 +100,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
         setForgotMessage(res.error.message || 'No se pudo enviar el enlace.');
       } else {
         setForgotSuccess(true);
-        setForgotMessage('Enlace de restablecimiento generado con éxito.');
+        setForgotMessage('Revisa tu bandeja de entrada para restablecer tu contraseña.');
       }
     } catch (err) {
       setForgotSuccess(false);
@@ -115,56 +111,56 @@ export default function AuthScreen({ onOpenDownloadModal }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0221] text-[#eaddff] font-lexend flex flex-col justify-between selection:bg-[#CCFF00] selection:text-[#0D0221] relative overflow-hidden">
-      
-      {/* Luces atmosféricas de fondo (Cyber-Fitness) */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-[#CCFF00]/10 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[450px] h-[350px] bg-[#00E5FF]/10 blur-[140px] rounded-full pointer-events-none" />
+    <div className="min-h-screen bg-[#0D0221] text-[#eaddff] font-sans flex flex-col justify-between selection:bg-[#CCFF00] selection:text-[#0D0221] relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[560px] h-[320px] bg-[#CCFF00]/10 blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-[420px] h-[320px] bg-[#00E5FF]/10 blur-[140px] rounded-full pointer-events-none" />
 
-      {/* Barra Superior con Logo y Botón Ghost APK */}
-      <header className="w-full border-b border-white/10 bg-[#0D0221]/80 backdrop-blur-xl z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <header className="w-full border-b border-white/10 bg-[#0D0221]/85 backdrop-blur-xl z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <img 
-              src="/flow_logo.svg" 
-              alt="Gymflow" 
-              className="h-8 sm:h-9 w-auto object-contain"
-            />
-            <span className="hidden sm:inline-block text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#180736] text-[#CCFF00] border border-[#CCFF00]/40">
-              ACCESO DE USUARIO
+            <img src="/flow_logo.svg" alt="Gymflow" className="h-8 w-auto object-contain" />
+            <span className="hidden sm:inline-block text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#180736] text-[#00E5FF] border border-[#00E5FF]/30">
+              GYMFLOW OS
             </span>
           </div>
 
           <button
             type="button"
             onClick={onOpenDownloadModal}
-            className="inline-flex items-center space-x-2 bg-transparent hover:bg-[#CCFF00]/10 text-[#CCFF00] border border-[#CCFF00] px-3.5 sm:px-4 py-2 rounded-full font-bold text-xs transition-all shadow-[0_0_10px_rgba(204,255,0,0.15)] active:scale-95"
+            className="inline-flex items-center space-x-2 bg-transparent hover:bg-white/5 text-white border border-white/25 px-3.5 py-2 rounded-full font-semibold text-xs transition-all active:scale-95"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 text-[#CCFF00]" />
             <span>Descargar APK</span>
           </button>
         </div>
       </header>
 
-      {/* Contenedor Central */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 z-10 my-4">
         <div className="w-full max-w-md bg-[#180736] border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative">
-          
-          {/* Encabezado */}
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-[#c4c9ac]">
+            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#240E4B] border border-white/10 text-[11px] font-mono text-[#c4c9ac]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#CCFF00]" />
-              <span>PLATAFORMA PRIVADA GYMFLOW</span>
+              <span>ACCESO UNIFICADO POR ROL</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-audiowide text-white tracking-tight">
-              BIENVENIDO A <span className="text-[#CCFF00]">GYMFLOW</span>
+            <h1 className="text-2xl sm:text-3xl font-audiowide uppercase text-white tracking-tight">
+              ENTRA A <span className="text-[#CCFF00]">GYMFLOW</span>
             </h1>
             <p className="text-xs text-[#c4c9ac]">
-              Inicia sesión o regístrate para acceder a tu pase QR, reloj de series y entrenador personal con IA.
+              Inicia sesión con tu cuenta para acceder a tu pase QR, reloj en vivo, entrenador IA o panel operativo.
             </p>
           </div>
 
-          {/* Pestañas de Navegación: Iniciar Sesión / Registrarse */}
+          {!isConfigured && (
+            <div className="p-3 rounded-xl bg-[#FFAB00]/10 border border-[#FFAB00]/30 text-[#FFAB00] text-xs flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                Faltan las variables <code className="font-mono">VITE_SUPABASE_URL</code> y{' '}
+                <code className="font-mono">VITE_SUPABASE_PUBLISHABLE_KEY</code> en tu entorno.
+              </span>
+            </div>
+          )}
+
+          {/* Pestañas */}
           <div className="flex bg-[#0D0221] p-1 rounded-2xl border border-white/10">
             <button
               type="button"
@@ -174,7 +170,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
               }}
               className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 ${
                 activeTab === 'login'
-                  ? 'bg-[#180736] text-[#CCFF00] border border-[#CCFF00]/40 shadow-sm'
+                  ? 'bg-[#240E4B] text-[#CCFF00] border border-[#CCFF00]/40'
                   : 'text-[#c4c9ac] hover:text-white'
               }`}
             >
@@ -190,7 +186,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
               }}
               className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 ${
                 activeTab === 'register'
-                  ? 'bg-[#180736] text-[#CCFF00] border border-[#CCFF00]/40 shadow-sm'
+                  ? 'bg-[#240E4B] text-[#CCFF00] border border-[#CCFF00]/40'
                   : 'text-[#c4c9ac] hover:text-white'
               }`}
             >
@@ -199,35 +195,39 @@ export default function AuthScreen({ onOpenDownloadModal }) {
             </button>
           </div>
 
-          {/* Botón de Google Sign-In */}
-          <div>
-            <button
-              type="button"
-              onClick={handleGoogleAuth}
-              disabled={googleLoading}
-              className="w-full py-3 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 text-white font-semibold text-xs flex items-center justify-center space-x-3 transition-all active:scale-98 disabled:opacity-50"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <span>{googleLoading ? 'Conectando con Google...' : activeTab === 'login' ? 'Continuar con Google' : 'Registrarse con Google'}</span>
-            </button>
-          </div>
+          {/* Botón Secundario Outline: Google */}
+          <button
+            type="button"
+            onClick={handleGoogleAuth}
+            disabled={googleLoading || !isConfigured}
+            className="w-full py-3 px-4 rounded-2xl bg-transparent hover:bg-white/5 border border-white/25 hover:border-white/40 text-white font-semibold text-xs flex items-center justify-center space-x-3 transition-all active:scale-98 disabled:opacity-50"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+              />
+            </svg>
+            <span>
+              {googleLoading
+                ? 'Conectando con Google...'
+                : activeTab === 'login'
+                  ? 'Continuar con Google'
+                  : 'Registrarse con Google'}
+            </span>
+          </button>
 
           <div className="relative flex items-center justify-center">
             <div className="border-t border-white/10 w-full" />
@@ -236,11 +236,10 @@ export default function AuthScreen({ onOpenDownloadModal }) {
             </span>
           </div>
 
-          {/* Formulario de Correo / Contraseña */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {activeTab === 'register' && (
               <>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-[#c4c9ac]">Nombre</label>
                     <div className="relative">
@@ -248,10 +247,10 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                       <input
                         type="text"
                         required
-                        placeholder="Ej. Carlos"
+                        placeholder="Nombre"
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
-                        className="w-full bg-[#0D0221] border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none"
+                        className="w-full bg-[#240E4B] border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -260,10 +259,10 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                     <label className="text-[11px] font-semibold text-[#c4c9ac]">Apellidos</label>
                     <input
                       type="text"
-                      placeholder="Ej. Silva"
+                      placeholder="Apellidos"
                       value={apellidos}
                       onChange={(e) => setApellidos(e.target.value)}
-                      className="w-full bg-[#0D0221] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none"
+                      className="w-full bg-[#240E4B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -274,10 +273,10 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                     <Phone className="w-3.5 h-3.5 text-[#c4c9ac] absolute left-3 top-3" />
                     <input
                       type="tel"
-                      placeholder="+34 600 000 000"
+                      placeholder="+52 55 0000 0000"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full bg-[#0D0221] border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
+                      className="w-full bg-[#240E4B] border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -291,10 +290,10 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                 <input
                   type="email"
                   required
-                  placeholder="usuario@ejemplo.com"
+                  placeholder="correo@dominio.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#0D0221] border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
+                  className="w-full bg-[#240E4B] border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
                 />
               </div>
             </div>
@@ -309,7 +308,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                       setShowForgotModal(true);
                       setForgotEmail(email);
                     }}
-                    className="text-[10px] text-[#CCFF00] hover:underline"
+                    className="text-[10px] text-[#00E5FF] hover:underline"
                   >
                     ¿Olvidaste tu contraseña?
                   </button>
@@ -320,35 +319,37 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                 <input
                   type="password"
                   required
+                  minLength={6}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#0D0221] border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
+                  className="w-full bg-[#240E4B] border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-[#c4c9ac]/40 focus:border-[#CCFF00] focus:outline-none font-mono"
                 />
               </div>
             </div>
 
-            {/* Mensajes de Estado */}
             {message && (
-              <div className={`p-3 rounded-xl border text-xs flex items-center space-x-2 animate-fadeIn ${
-                isError 
-                  ? 'bg-red-950/70 border-red-500/40 text-red-300' 
-                  : 'bg-green-950/70 border-green-500/40 text-green-300'
-              }`}>
+              <div
+                className={`p-3 rounded-xl border text-xs flex items-center space-x-2 animate-fadeIn ${
+                  isError
+                    ? 'bg-[#FF1744]/10 border-[#FF1744]/40 text-[#FF1744]'
+                    : 'bg-[#00E676]/10 border-[#00E676]/40 text-[#00E676]'
+                }`}
+              >
                 {isError ? (
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 )}
                 <span>{message}</span>
               </div>
             )}
 
-            {/* Botón Primario Sólido */}
+            {/* Único CTA sólido en la pantalla */}
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-3.5 rounded-2xl bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(204,255,0,0.3)] active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-2"
+              disabled={submitting || !isConfigured}
+              className="w-full py-3.5 rounded-2xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0D0221] font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(204,255,0,0.28)] active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-2"
             >
               {activeTab === 'login' ? (
                 <>
@@ -358,30 +359,27 @@ export default function AuthScreen({ onOpenDownloadModal }) {
               ) : (
                 <>
                   <UserPlus className="w-4 h-4" />
-                  <span>{submitting ? 'Registrando...' : 'Crear mi Cuenta de Usuario'}</span>
+                  <span>{submitting ? 'Creando cuenta...' : 'Crear Cuenta de Socio'}</span>
                 </>
               )}
             </button>
           </form>
-
         </div>
       </main>
 
-      {/* Footer Minimalista */}
-      <footer className="w-full border-t border-white/10 py-5 text-center text-xs text-[#c4c9ac]/60 z-10">
+      <footer className="w-full border-t border-white/10 py-4 text-center text-xs text-[#c4c9ac]/70 z-10">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>Gymflow · Sistema de Control de Acceso y Entrenamiento Personal</span>
-          <span className="font-mono text-[11px]">© {new Date().getFullYear()} Todos los derechos reservados</span>
+          <span>Gymflow OS · Gestión Biométrica y Entrenamiento IA</span>
+          <span className="font-mono text-[11px] tabular-nums">© {new Date().getFullYear()} Gymflow</span>
         </div>
       </footer>
 
-      {/* Modal de Olvidé mi Contraseña */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
           <div className="relative w-full max-w-sm bg-[#180736] border border-white/20 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-white">Recuperar Contraseña</h3>
+            <h3 className="text-lg font-audiowide uppercase text-white">Recuperar Acceso</h3>
             <p className="text-xs text-[#c4c9ac]">
-              Ingresa el correo electrónico asociado a tu cuenta para restablecer el acceso.
+              Ingresa el correo asociado a tu cuenta para recibir el enlace de restablecimiento.
             </p>
 
             <form onSubmit={handleForgotSubmit} className="space-y-3">
@@ -391,14 +389,22 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                 placeholder="tu@correo.com"
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
-                className="w-full bg-[#0D0221] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:border-[#CCFF00] focus:outline-none font-mono"
+                className="w-full bg-[#240E4B] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:border-[#CCFF00] focus:outline-none font-mono"
               />
 
               {forgotMessage && (
-                <div className={`p-2.5 rounded-xl border text-xs flex items-center space-x-2 ${
-                  forgotSuccess ? 'bg-green-950/60 border-green-500/40 text-green-300' : 'bg-red-950/60 border-red-500/40 text-red-300'
-                }`}>
-                  {forgotSuccess ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" /> : <AlertCircle className="w-3.5 h-3.5 text-red-400" />}
+                <div
+                  className={`p-2.5 rounded-xl border text-xs flex items-center space-x-2 ${
+                    forgotSuccess
+                      ? 'bg-[#00E676]/10 border-[#00E676]/40 text-[#00E676]'
+                      : 'bg-[#FF1744]/10 border-[#FF1744]/40 text-[#FF1744]'
+                  }`}
+                >
+                  {forgotSuccess ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  )}
                   <span>{forgotMessage}</span>
                 </div>
               )}
@@ -407,7 +413,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                 <button
                   type="submit"
                   disabled={forgotSubmitting}
-                  className="flex-1 py-2 rounded-xl bg-[#CCFF00] text-[#0D0221] font-bold text-xs"
+                  className="flex-1 py-2.5 rounded-xl bg-[#CCFF00] text-[#0D0221] font-black text-xs uppercase"
                 >
                   {forgotSubmitting ? 'Enviando...' : 'Enviar Enlace'}
                 </button>
@@ -417,7 +423,7 @@ export default function AuthScreen({ onOpenDownloadModal }) {
                     setShowForgotModal(false);
                     setForgotMessage('');
                   }}
-                  className="px-4 py-2 rounded-xl text-xs text-[#c4c9ac] hover:text-white"
+                  className="px-4 py-2.5 rounded-xl text-xs text-[#c4c9ac] hover:text-white border border-white/15"
                 >
                   Cancelar
                 </button>
@@ -426,7 +432,6 @@ export default function AuthScreen({ onOpenDownloadModal }) {
           </div>
         </div>
       )}
-
     </div>
   );
 }

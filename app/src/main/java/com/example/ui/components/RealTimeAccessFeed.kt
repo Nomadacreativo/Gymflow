@@ -8,7 +8,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,8 +38,8 @@ import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -83,6 +85,7 @@ import com.example.util.AudioFeedbackPlayer
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.delay
 
 /**
  * RealTimeAccessFeed Component.
@@ -103,6 +106,15 @@ fun RealTimeAccessFeed(
     var selectedFilter by remember { mutableStateOf("Todos") }
     var latestAlertMessage by remember { mutableStateOf<String?>(null) }
     var isLatestAlertSuccess by remember { mutableStateOf(true) }
+    var latestAlertId by remember { mutableStateOf(0L) }
+
+    // Auto-dismiss real-time alert banner after 5 seconds
+    LaunchedEffect(latestAlertId, latestAlertMessage) {
+        if (latestAlertMessage != null) {
+            delay(5000L)
+            latestAlertMessage = null
+        }
+    }
 
     // Real-time access events collection list
     val liveEvents = remember { mutableStateListOf<AccessEvent>().apply { addAll(initialEvents) } }
@@ -193,16 +205,19 @@ fun RealTimeAccessFeed(
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     latestAlertMessage = "Acceso Denegado: ${newEvent.userName} (Membresía Vencida)"
                                     isLatestAlertSuccess = false
+                                    latestAlertId += 1L
                                 } else if (isManual) {
                                     AudioFeedbackPlayer.playManualOverride()
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     latestAlertMessage = "Pase Manual Autorizado: ${newEvent.userName}"
                                     isLatestAlertSuccess = true
+                                    latestAlertId += 1L
                                 } else {
                                     AudioFeedbackPlayer.playAccessGranted()
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     latestAlertMessage = "Acceso Autorizado: ${newEvent.userName} (${newEvent.metodo.uppercase()})"
                                     isLatestAlertSuccess = true
+                                    latestAlertId += 1L
                                 }
                             }
                         }
@@ -330,7 +345,7 @@ fun RealTimeAccessFeed(
                             .testTag("audio_feedback_toggle_button")
                     ) {
                         Icon(
-                            imageVector = if (isAudioEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                            imageVector = if (isAudioEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                             contentDescription = if (isAudioEnabled) "Silenciar Audio" else "Activar Audio",
                             tint = if (isAudioEnabled) ElectricLime else TextMuted,
                             modifier = Modifier.size(20.dp)
@@ -402,13 +417,15 @@ fun RealTimeAccessFeed(
         // Real-time Audio Toast Alert Banner
         AnimatedVisibility(
             visible = latestAlertMessage != null,
-            enter = fadeIn() + slideInVertically()
+            enter = fadeIn() + slideInVertically(),
+            exit = fadeOut() + slideOutVertically()
         ) {
             latestAlertMessage?.let { msg ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 10.dp),
+                        .padding(top = 10.dp)
+                        .clickable { latestAlertMessage = null },
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(
                         1.dp,

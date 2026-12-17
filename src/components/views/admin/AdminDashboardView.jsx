@@ -1,256 +1,192 @@
-import React, { useState } from 'react';
-import { 
-  TrendingUp, 
-  DollarSign, 
-  Users, 
-  Activity, 
-  CreditCard, 
-  ShieldCheck, 
-  Clock, 
-  Dumbbell, 
-  Calendar, 
-  ArrowUpRight, 
-  ArrowDownRight, 
+import React, { useEffect, useState, useCallback } from 'react';
+import {
+  DollarSign,
+  Users,
+  Activity,
+  Cpu,
   RefreshCw,
-  AlertTriangle,
-  CheckCircle2,
-  Cpu
+  CreditCard,
+  UserPlus,
+  BarChart3
 } from 'lucide-react';
+import { apiRequest } from '../../../services/apiClient';
 import { useRole } from '../../../context/RoleContext';
 
-export default function AdminDashboardView({ recentAccesses = [] }) {
-  const { setActiveView } = useRole();
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [timeRange, setTimeRange] = useState('month'); // 'today' | 'week' | 'month'
+export default function AdminDashboardView() {
+  const { setActiveView, gymConfig, refreshGymConfig } = useRole();
+  const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const maxCapacity = 220;
-  const currentOccupancy = 142 + Math.min(recentAccesses.length, 10);
-  const occupancyPercentage = Math.round((currentOccupancy / maxCapacity) * 100);
+  const loadMetrics = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await apiRequest('/api/dashboard/metrics');
+      setMetrics(data);
+      refreshGymConfig();
+    } catch (err) {
+      setError(err.message || 'No se pudieron cargar las métricas financieras.');
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshGymConfig]);
 
-  // Métricas financieras exclusivas de Administrador / Dueño
-  const financialMetrics = {
-    mrr: '$14,850',
-    mrrGrowth: '+12.4%',
-    arrProjected: '$178,200',
-    activeSubscribers: 348,
-    churnRate: '1.8%',
-    averageRevenuePerUser: '$42.67',
-    todayRevenue: '$1,280',
-    pendingPayments: 4
-  };
+  useEffect(() => {
+    loadMetrics();
+  }, [loadMetrics]);
 
-  const gymZones = [
-    { name: 'Sala Musculación & Peso Libre', current: 58, max: 80, pct: 72, color: 'text-amber-400', bar: 'bg-amber-400' },
-    { name: 'Cardio & Cintas Inteligentes', current: 28, max: 60, pct: 46, color: 'text-[#CCFF00]', bar: 'bg-[#CCFF00]' },
-    { name: 'Cross Training Box', current: 34, max: 50, pct: 68, color: 'text-[#00E5FF]', bar: 'bg-[#00E5FF]' },
-    { name: 'Estudio Yoga & Movilidad', current: 12, max: 20, pct: 60, color: 'text-green-400', bar: 'bg-green-400' },
-    { name: 'Wellness & Sauna', current: 10, max: 25, pct: 40, color: 'text-purple-400', bar: 'bg-purple-400' },
-  ];
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 600);
-  };
+  const maxCapacity = metrics?.maxCapacity ?? gymConfig.maxCapacity ?? 220;
+  const activeOccupancy = metrics?.activeOccupancy ?? gymConfig.activeOccupancy ?? 0;
+  const occupancyPct = Math.min(100, Math.round((activeOccupancy / Math.max(1, maxCapacity)) * 100));
+  const mrr = metrics?.mrr ?? 0;
+  const totalMembers = metrics?.totalMembers ?? 0;
+  const activeMembers = metrics?.activeMembers ?? 0;
+  const revenueSeries = metrics?.revenueSeries || [];
+  const maxBar = Math.max(...revenueSeries.map((r) => r.amount), 1);
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* Header del Panel de Dueño */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+    <div className="space-y-6">
+      {/* Cabecera */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#CCFF00]/10 border border-[#CCFF00]/30 text-xs font-mono text-[#CCFF00] mb-2">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>VISTA EXCLUSIVA DE DIRECCIÓN · GYMFLOW OS</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-audiowide text-white tracking-tight">
-            PANEL DE CONTROL <span className="text-[#CCFF00]">EJECUTIVO</span>
+          <h1 className="text-xl sm:text-2xl font-audiowide text-white uppercase tracking-wide">
+            PANEL FINANCIERO Y OPERATIVO
           </h1>
-          <p className="text-xs sm:text-sm text-[#c4c9ac] mt-1">
-            Supervisión integral de Finanzas, MRR, Flujo de Caja y Aforo de Instalaciones.
+          <p className="text-xs text-[#c4c9ac] mt-1">
+            Métricas reales desde PostgreSQL para {metrics?.gymName || gymConfig.name}
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 text-xs font-semibold flex items-center space-x-2 transition-all active:scale-95"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#CCFF00] ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>{isRefreshing ? 'Actualizando...' : 'Sincronizar'}</span>
-          </button>
-          
-          <button
-            onClick={() => setActiveView('ventas')}
-            className="px-4 py-2 rounded-xl bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] text-xs font-black flex items-center space-x-1.5 transition-all shadow-[0_0_15px_rgba(204,255,0,0.3)] active:scale-95"
-          >
-            <DollarSign className="w-3.5 h-3.5" />
-            <span>Ver Reporte de Ventas</span>
-          </button>
+        <button
+          type="button"
+          onClick={loadMetrics}
+          disabled={loading}
+          className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-full bg-transparent hover:bg-[#CCFF00]/10 text-[#CCFF00] border border-[#CCFF00] text-xs font-bold transition-all"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Actualizar datos</span>
+        </button>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-2xl bg-[#FF1744]/10 border border-[#FF1744]/40 text-xs text-[#ffb4ab]">
+          {error}
+        </div>
+      )}
+
+      {/* KPIs Reales */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2">
+          <div className="flex items-center justify-between text-[#c4c9ac] text-xs">
+            <span>MRR del mes</span>
+            <DollarSign className="w-4 h-4 text-[#CCFF00]" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-[#CCFF00] tabular-nums">
+            ${mrr.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <p className="text-[11px] text-[#c4c9ac]">Ingresos completados del mes actual</p>
+        </div>
+
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2">
+          <div className="flex items-center justify-between text-[#c4c9ac] text-xs">
+            <span>Socios activos</span>
+            <Users className="w-4 h-4 text-[#00E5FF]" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-white tabular-nums">
+            {activeMembers} <span className="text-sm text-[#c4c9ac]">/ {totalMembers}</span>
+          </div>
+          <p className="text-[11px] text-[#c4c9ac]">Directorio vigente en sede</p>
+        </div>
+
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2">
+          <div className="flex items-center justify-between text-[#c4c9ac] text-xs">
+            <span>Aforo en tiempo real</span>
+            <Activity className="w-4 h-4 text-[#00E676]" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-white tabular-nums">
+            {activeOccupancy} <span className="text-sm text-[#c4c9ac]">/ {maxCapacity}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-[#240E4B] overflow-hidden">
+            <div className="h-full bg-[#00E676]" style={{ width: `${occupancyPct}%` }} />
+          </div>
+        </div>
+
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2">
+          <div className="flex items-center justify-between text-[#c4c9ac] text-xs">
+            <span>Terminales ZKTeco</span>
+            <Cpu className="w-4 h-4 text-[#00E5FF]" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-white tabular-nums">
+            {metrics?.onlineTerminals ?? 0}{' '}
+            <span className="text-sm text-[#c4c9ac]">/ {metrics?.totalTerminals ?? 0}</span>
+          </div>
+          <p className="text-[11px] text-[#c4c9ac]">Dispositivos en línea vía Edge LAN</p>
         </div>
       </div>
 
-      {/* Tarjetas Principales de Finanzas (MRR, Ingresos, Clientes, Aforo) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {/* KPI 1: MRR */}
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2 relative overflow-hidden group hover:border-[#CCFF00]/40 transition-colors">
-          <div className="flex items-center justify-between text-xs text-[#c4c9ac]">
-            <span className="font-mono uppercase tracking-wider">Ingreso Mensual (MRR)</span>
-            <span className="flex items-center text-[#00E676] font-mono text-[11px] font-bold">
-              <ArrowUpRight className="w-3 h-3 mr-0.5" />
-              {financialMetrics.mrrGrowth}
-            </span>
-          </div>
-          <div className="text-3xl font-audiowide text-white">
-            {financialMetrics.mrr}
-          </div>
-          <div className="text-[11px] text-[#c4c9ac] flex justify-between pt-1 border-t border-white/5">
-            <span>ARR Proyectado:</span>
-            <span className="text-[#CCFF00] font-mono font-bold">{financialMetrics.arrProjected}</span>
-          </div>
+      {/* Gráfica Financiera Real o Empty State Claro */}
+      <div className="bg-[#180736] border border-white/10 rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <h2 className="text-sm font-bold text-white flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-[#CCFF00]" />
+            <span>Evolución Mensual de Ingresos (MRR Real)</span>
+          </h2>
+          <span className="text-[11px] font-mono text-[#c4c9ac] tabular-nums">
+            Total acumulado: ${(metrics?.totalRevenue ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+          </span>
         </div>
 
-        {/* KPI 2: Socios Activos */}
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2 relative overflow-hidden group hover:border-[#CCFF00]/40 transition-colors">
-          <div className="flex items-center justify-between text-xs text-[#c4c9ac]">
-            <span className="font-mono uppercase tracking-wider">Membresías Activas</span>
-            <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-[#00E5FF] text-[10px] font-bold border border-cyan-500/20">
-              348 Socios
-            </span>
-          </div>
-          <div className="text-3xl font-audiowide text-white">
-            {financialMetrics.activeSubscribers}
-          </div>
-          <div className="text-[11px] text-[#c4c9ac] flex justify-between pt-1 border-t border-white/5">
-            <span>Tasa Churn:</span>
-            <span className="text-[#00E676] font-mono">{financialMetrics.churnRate} (Óptimo)</span>
-          </div>
-        </div>
-
-        {/* KPI 3: Ticket Promedio / ARPU */}
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2 relative overflow-hidden group hover:border-[#CCFF00]/40 transition-colors">
-          <div className="flex items-center justify-between text-xs text-[#c4c9ac]">
-            <span className="font-mono uppercase tracking-wider">ARPU / Ticket Promedio</span>
-            <span className="text-[#c4c9ac] font-mono text-[11px]">Mensual</span>
-          </div>
-          <div className="text-3xl font-audiowide text-[#CCFF00]">
-            {financialMetrics.averageRevenuePerUser}
-          </div>
-          <div className="text-[11px] text-[#c4c9ac] flex justify-between pt-1 border-t border-white/5">
-            <span>Ventas de Hoy:</span>
-            <span className="text-white font-mono font-bold">{financialMetrics.todayRevenue}</span>
-          </div>
-        </div>
-
-        {/* KPI 4: Aforo General en Vivo */}
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-5 space-y-2 relative overflow-hidden group hover:border-[#CCFF00]/40 transition-colors">
-          <div className="flex items-center justify-between text-xs text-[#c4c9ac]">
-            <span className="font-mono uppercase tracking-wider">Aforo de Instalaciones</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#CCFF00] text-[#0D0221] text-[10px] font-black uppercase">
-              {occupancyPercentage}%
-            </span>
-          </div>
-          <div className="text-3xl font-audiowide text-white">
-            {currentOccupancy} <span className="text-sm font-mono text-[#c4c9ac]">/ {maxCapacity}</span>
-          </div>
-          <div className="text-[11px] text-[#c4c9ac] flex justify-between pt-1 border-t border-white/5">
-            <span>Capacidad Disponible:</span>
-            <span className="text-[#00E676] font-mono font-bold">{maxCapacity - currentOccupancy} cupos</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid Central: Desglose de Zonas del Gimnasio & Flujo Financiero Semanal */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Desglose de Ocupación por Zonas */}
-        <div className="lg:col-span-7 bg-[#180736] border border-white/10 rounded-3xl p-6 sm:p-7 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-lg bg-[#CCFF00]/10 flex items-center justify-center text-[#CCFF00] border border-[#CCFF00]/30">
-                <Activity className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-white">Capacidad y Aforo por Áreas</h3>
-                <p className="text-xs text-[#c4c9ac]">Telemetría en tiempo real recibida vía Edge Connector ZKTeco</p>
-              </div>
+        {revenueSeries.length === 0 || mrr === 0 ? (
+          <div className="py-10 px-4 text-center space-y-4 bg-[#0D0221] rounded-2xl border border-dashed border-white/15">
+            <div className="w-12 h-12 rounded-2xl bg-[#240E4B] text-[#CCFF00] flex items-center justify-center mx-auto">
+              <CreditCard className="w-6 h-6" />
             </div>
-            <button 
-              onClick={() => setActiveView('terminales')}
-              className="text-xs text-[#CCFF00] hover:underline font-mono"
-            >
-              Ver Terminales &gt;
-            </button>
-          </div>
-
-          <div className="space-y-4">
-            {gymZones.map((zone, idx) => (
-              <div key={idx} className="space-y-1.5 bg-[#0D0221]/50 p-3.5 rounded-2xl border border-white/5">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-white">{zone.name}</span>
-                  <div className="space-x-2 font-mono">
-                    <span className="text-[#c4c9ac]">{zone.current}/{zone.max} personas</span>
-                    <span className={`font-bold ${zone.color}`}>({zone.pct}%)</span>
-                  </div>
-                </div>
-                <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full ${zone.bar} rounded-full transition-all duration-500`}
-                    style={{ width: `${zone.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Flujo Financiero y Estado de Cobros */}
-        <div className="lg:col-span-5 bg-[#180736] border border-white/10 rounded-3xl p-6 sm:p-7 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <div>
-              <h3 className="text-lg font-bold text-white">Flujo Financiero Reciente</h3>
-              <p className="text-xs text-[#c4c9ac]">Estado de cobros y suscripciones</p>
+            <div className="space-y-1 max-w-md mx-auto">
+              <h3 className="text-sm font-bold text-white">Sin movimientos financieros registrados</h3>
+              <p className="text-xs text-[#c4c9ac]">
+                Aún no existen pagos completados en PostgreSQL. Crea tus planes de membresía y registra tu primer cobro para visualizar la evolución real del MRR.
+              </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#00E676]/10 text-[#00E676] text-xs font-mono border border-[#00E676]/30">
-              AUDITADO
-            </span>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setActiveView('planes')}
+                className="px-5 py-2.5 rounded-full bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] font-black text-xs uppercase tracking-wider"
+              >
+                Configurar planes
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('miembros')}
+                className="px-4 py-2.5 rounded-full bg-transparent hover:bg-white/5 text-white border border-white/20 text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-[#00E5FF]" />
+                <span>Dar de alta socio</span>
+              </button>
+            </div>
           </div>
-
-          <div className="space-y-3">
-            {[
-              { label: 'Renovaciones Automáticas (Mes)', amount: '+$11,240', status: 'Completado', time: 'Hoy' },
-              { label: 'Nuevas Altas de Membresías', amount: '+$2,330', status: 'Completado', time: 'Ayer' },
-              { label: 'Pases Diarios en Mostrador', amount: '+$780', status: 'Completado', time: 'Esta semana' },
-              { label: 'Cobros Pendientes por Reintentar', amount: '$420', status: 'Advertencia', time: '4 cuentas' },
-            ].map((item, idx) => (
-              <div key={idx} className="p-3 bg-[#0D0221]/60 rounded-xl border border-white/5 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">{item.label}</div>
-                  <div className="text-[11px] text-[#c4c9ac]">{item.time}</div>
-                </div>
-                <div className="text-right">
-                  <div className={`text-xs font-mono font-bold ${item.status === 'Advertencia' ? 'text-amber-400' : 'text-[#CCFF00]'}`}>
-                    {item.amount}
-                  </div>
-                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                    item.status === 'Advertencia' ? 'bg-amber-400/10 text-amber-300' : 'bg-green-400/10 text-green-300'
-                  }`}>
-                    {item.status}
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 items-end h-52 pt-4">
+            {revenueSeries.map((point) => {
+              const pct = Math.max(8, Math.round((point.amount / maxBar) * 100));
+              return (
+                <div key={point.month} className="flex flex-col items-center gap-2 h-full justify-end">
+                  <span className="text-[11px] font-mono text-[#CCFF00] tabular-nums">
+                    ${point.amount.toLocaleString('es-MX', { maximumFractionDigits: 0 })}
                   </span>
+                  <div className="w-full bg-[#240E4B] rounded-t-xl flex items-end h-36 overflow-hidden">
+                    <div
+                      className="w-full bg-[#CCFF00] rounded-t-xl transition-all"
+                      style={{ height: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-mono text-[#c4c9ac]">{point.month}</span>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-
-          <div className="pt-2">
-            <button
-              onClick={() => setActiveView('suscripciones')}
-              className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold border border-white/15 transition-all text-center block"
-            >
-              Administrar Planes y Cuotas
-            </button>
-          </div>
-        </div>
-
+        )}
       </div>
     </div>
   );

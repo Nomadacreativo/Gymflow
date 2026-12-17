@@ -1,204 +1,257 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Timer, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Plus, 
-  Minus, 
-  Flame, 
-  Volume2, 
-  CheckCircle2,
-  Bell
-} from 'lucide-react';
+import { Timer, Play, Pause, RotateCcw, Activity, Clock } from 'lucide-react';
+import { apiRequest } from '../../../services/apiClient';
+
+function formatElapsedHms(startedAt, nowMs) {
+  if (!startedAt) return '00:00:00';
+  const totalSec = Math.max(0, Math.floor((nowMs - new Date(startedAt).getTime()) / 1000));
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+function formatMmSs(secs) {
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
 
 export default function MemberWorkoutTimerView() {
-  const [mode, setMode] = useState('rest'); // 'rest' | 'stopwatch' | 'hiit'
-  
+  const [mode, setMode] = useState('rest'); // 'rest' | 'stopwatch'
+  const [activeSession, setActiveSession] = useState({ isActive: false, startedAt: null });
+  const [nowMs, setNowMs] = useState(Date.now());
+
   // Temporizador de descanso entre series
   const [restSeconds, setRestSeconds] = useState(90);
   const [restInitial, setRestInitial] = useState(90);
   const [isRestRunning, setIsRestRunning] = useState(false);
-  const [seriesCompleted, setSeriesCompleted] = useState(3);
+  const [seriesCompleted, setSeriesCompleted] = useState(0);
 
-  // Cronómetro
+  // Cronómetro de sesión manual
   const [stopwatchTime, setStopwatchTime] = useState(0);
   const [isStopwatchRunning, setIsStopwatchRunning] = useState(false);
 
-  // Intervalos HIIT (Tabata / EMOM)
-  const [hiitWork, setHiitWork] = useState(30);
-  const [hiitRest, setHiitRest] = useState(15);
-  const [hiitRounds, setHiitRounds] = useState(8);
-  const [currentRound, setCurrentRound] = useState(1);
-  const [isHiitWorking, setIsHiitWorking] = useState(true);
-  const [hiitTimeLeft, setHiitTimeLeft] = useState(30);
-  const [isHiitRunning, setIsHiitRunning] = useState(false);
+  // Consultar sesión real en curso desde /api/me (gymflow_access_logs ENTRADA/SALIDA)
+  useEffect(() => {
+    let mounted = true;
+    async function loadSession() {
+      try {
+        const res = await apiRequest('/api/me');
+        if (mounted && res?.activeSession) {
+          setActiveSession(res.activeSession);
+        }
+      } catch {
+        // Sin sesión activa o sin perfil vinculado aún
+      }
+    }
+    loadSession();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-  // Efecto de descanso
+  useEffect(() => {
+    const tick = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, []);
+
   useEffect(() => {
     let interval = null;
     if (isRestRunning && restSeconds > 0) {
-      interval = setInterval(() => {
-        setRestSeconds((prev) => prev - 1);
-      }, 1000);
+      interval = setInterval(() => setRestSeconds((prev) => prev - 1), 1000);
     } else if (restSeconds === 0 && isRestRunning) {
       setIsRestRunning(false);
-      setSeriesCompleted(s => s + 1);
+      setSeriesCompleted((s) => s + 1);
     }
     return () => clearInterval(interval);
   }, [isRestRunning, restSeconds]);
 
-  // Efecto cronómetro
   useEffect(() => {
     let interval = null;
     if (isStopwatchRunning) {
-      interval = setInterval(() => {
-        setStopwatchTime((prev) => prev + 1);
-      }, 1000);
+      interval = setInterval(() => setStopwatchTime((prev) => prev + 1), 1000);
     }
     return () => clearInterval(interval);
   }, [isStopwatchRunning]);
 
-  // Formato mm:ss
-  const formatTime = (secs) => {
-    const mins = Math.floor(secs / 60);
-    const remainingSecs = secs % 60;
-    return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
-  };
-
-  const handleStartRest = (secs) => {
+  const handleSelectPreset = (secs) => {
     setRestInitial(secs);
     setRestSeconds(secs);
     setIsRestRunning(true);
   };
 
-  const resetRest = () => {
-    setIsRestRunning(false);
-    setRestSeconds(restInitial);
-  };
-
   return (
     <div className="space-y-6 animate-fadeIn max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="text-center space-y-2 border-b border-white/10 pb-6">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/30 text-xs font-mono text-[#00E5FF]">
+      <div className="text-center space-y-2 border-b border-white/10 pb-5">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#240E4B] border border-[#00E5FF]/30 text-xs font-mono text-[#00E5FF]">
           <Timer className="w-3.5 h-3.5" />
-          <span>HERRAMIENTAS PARA ATLETAS · KINETIC NOIR</span>
+          <span>RELOJ EN VIVO Y DESCANSOS</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-audiowide text-white">RELOJ DE ENTRENAMIENTO</h2>
+        <h2 className="text-2xl sm:text-3xl font-audiowide uppercase text-white">RELOJ DE ENTRENAMIENTO</h2>
         <p className="text-xs text-[#c4c9ac] max-w-md mx-auto">
-          Controla con precisión tus tiempos de descanso entre series hipertróficas, cronómetro de sesión e intervalos HIIT.
+          Seguimiento real de tu permanencia desde el acceso en torniquete y control exacto de descansos entre series.
         </p>
+      </div>
+
+      {/* Reloj de Sesión Real vinculada al último ENTRADA sin SALIDA */}
+      <div
+        className={`rounded-3xl p-5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+          activeSession?.isActive
+            ? 'bg-[#00E676]/10 border-[#00E676]/40'
+            : 'bg-[#180736] border-white/10'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+              activeSession?.isActive ? 'bg-[#00E676]/20 text-[#00E676]' : 'bg-[#240E4B] text-[#c4c9ac]'
+            }`}
+          >
+            {activeSession?.isActive ? (
+              <Activity className="w-5 h-5 animate-pulse" />
+            ) : (
+              <Clock className="w-5 h-5" />
+            )}
+          </div>
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#c4c9ac] block">
+              {activeSession?.isActive ? 'ENTRENANDO AHORA' : 'SIN ENTRADA ACTIVA HOY'}
+            </span>
+            <p className="text-xs text-white/90">
+              {activeSession?.isActive
+                ? `Ingreso registrado a las ${new Date(activeSession.startedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
+                : 'Al validar tu pase QR o huella en recepción comenzará el conteo automático.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="font-mono tabular-nums text-2xl sm:text-3xl font-black text-[#CCFF00] sm:text-right">
+          {activeSession?.isActive ? formatElapsedHms(activeSession.startedAt, nowMs) : '00:00:00'}
+        </div>
       </div>
 
       {/* Selector de Modo */}
       <div className="flex bg-[#180736] p-1.5 rounded-2xl border border-white/10 max-w-md mx-auto">
         <button
+          type="button"
           onClick={() => setMode('rest')}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            mode === 'rest' ? 'bg-[#CCFF00] text-[#0D0221] shadow-[0_0_12px_rgba(204,255,0,0.3)]' : 'text-[#c4c9ac] hover:text-white'
+            mode === 'rest'
+              ? 'bg-[#240E4B] text-[#CCFF00] border border-[#CCFF00]/40'
+              : 'text-[#c4c9ac] hover:text-white'
           }`}
         >
-          Descanso Entre Series
+          Descanso entre Series
         </button>
         <button
+          type="button"
           onClick={() => setMode('stopwatch')}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            mode === 'stopwatch' ? 'bg-[#CCFF00] text-[#0D0221] shadow-[0_0_12px_rgba(204,255,0,0.3)]' : 'text-[#c4c9ac] hover:text-white'
+            mode === 'stopwatch'
+              ? 'bg-[#240E4B] text-[#CCFF00] border border-[#CCFF00]/40'
+              : 'text-[#c4c9ac] hover:text-white'
           }`}
         >
-          Cronómetro
+          Cronómetro Libre
         </button>
       </div>
 
-      {/* Modo 1: Descanso entre series */}
-      {mode === 'rest' && (
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-8 text-center space-y-6">
+      {mode === 'rest' ? (
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-7 text-center space-y-6">
           <div className="flex justify-between items-center text-xs font-mono text-[#c4c9ac]">
-            <span>SERIES COMPLETADAS HOY</span>
-            <span className="text-[#CCFF00] font-bold text-sm">{seriesCompleted} Series</span>
+            <span>SERIES COMPLETADAS</span>
+            <span className="text-[#CCFF00] font-bold tabular-nums">{seriesCompleted}</span>
           </div>
 
-          {/* Gran Display del Reloj */}
-          <div className="py-4">
-            <div className={`text-6xl sm:text-7xl font-audiowide font-normal tracking-tight transition-colors ${
-              restSeconds === 0 ? 'text-[#00E676] animate-bounce' : isRestRunning ? 'text-[#CCFF00]' : 'text-white'
-            }`}>
-              {formatTime(restSeconds)}
+          <div className="py-3">
+            <div
+              className={`text-6xl sm:text-7xl font-mono tabular-nums font-black tracking-tight transition-colors ${
+                restSeconds === 0 ? 'text-[#00E676]' : isRestRunning ? 'text-[#CCFF00]' : 'text-white'
+              }`}
+            >
+              {formatMmSs(restSeconds)}
             </div>
-            <div className="text-xs text-[#c4c9ac] font-mono mt-2">
-              {restSeconds === 0 ? '¡TIEMPO! A POR LA SIGUIENTE SERIE' : isRestRunning ? 'RECUPERANDO FOSFÁGENOS' : 'PAUSADO'}
+            <div className="text-xs text-[#c4c9ac] font-mono mt-2 uppercase">
+              {restSeconds === 0
+                ? 'Descanso finalizado · Siguiente serie'
+                : isRestRunning
+                  ? 'Recuperando entre series'
+                  : 'En pausa'}
             </div>
           </div>
 
-          {/* Presets Rápidos */}
           <div className="grid grid-cols-4 gap-2">
             {[45, 60, 90, 120].map((s) => (
               <button
                 key={s}
-                onClick={() => handleStartRest(s)}
-                className={`py-2 rounded-xl text-xs font-mono font-bold border transition-all ${
+                type="button"
+                onClick={() => handleSelectPreset(s)}
+                className={`py-2.5 rounded-xl text-xs font-mono tabular-nums font-bold border transition-all ${
                   restInitial === s && isRestRunning
-                    ? 'bg-[#CCFF00] text-[#0D0221] border-[#CCFF00]'
-                    : 'bg-[#0D0221] text-[#c4c9ac] border-white/10 hover:text-white hover:border-white/20'
+                    ? 'bg-[#240E4B] text-[#CCFF00] border-[#CCFF00]'
+                    : 'bg-[#0D0221] text-[#c4c9ac] border-white/10 hover:text-white'
                 }`}
               >
-                {s} seg
+                {s}s
               </button>
             ))}
           </div>
 
-          {/* Botones de Control */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-1">
             <button
+              type="button"
               onClick={() => setIsRestRunning(!isRestRunning)}
-              className="flex-1 py-3.5 px-4 rounded-2xl bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-[0_0_15px_rgba(204,255,0,0.3)] active:scale-95 transition-all"
+              className="flex-1 py-3.5 px-4 rounded-2xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0D0221] font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 active:scale-95 transition-all"
             >
               {isRestRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isRestRunning ? 'Pausar Reloj' : 'Iniciar Descanso'}</span>
+              <span>{isRestRunning ? 'Pausar Descanso' : 'Iniciar Descanso'}</span>
             </button>
 
             <button
-              onClick={resetRest}
-              className="px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs border border-white/15 transition-all"
+              type="button"
+              onClick={() => {
+                setIsRestRunning(false);
+                setRestSeconds(restInitial);
+              }}
+              aria-label="Reiniciar descanso"
+              className="px-5 py-3.5 rounded-2xl bg-transparent hover:bg-white/5 text-white font-bold text-xs border border-white/25 transition-all"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
         </div>
-      )}
+      ) : (
+        <div className="bg-[#180736] border border-white/10 rounded-3xl p-7 text-center space-y-6">
+          <div className="text-xs font-mono text-[#c4c9ac] uppercase">CRONÓMETRO MANUAL</div>
 
-      {/* Modo 2: Cronómetro Simple */}
-      {mode === 'stopwatch' && (
-        <div className="bg-[#180736] border border-white/10 rounded-3xl p-8 text-center space-y-6">
-          <div className="text-xs font-mono text-[#c4c9ac] uppercase">
-            TIEMPO TRANSCURRIDO DE SESIÓN
-          </div>
-
-          <div className="py-4">
-            <div className="text-6xl sm:text-7xl font-audiowide text-white tracking-tight">
-              {formatTime(stopwatchTime)}
+          <div className="py-3">
+            <div className="text-6xl sm:text-7xl font-mono tabular-nums font-black text-white tracking-tight">
+              {formatMmSs(stopwatchTime)}
             </div>
-            <div className="text-xs text-[#00E5FF] font-mono mt-2">
-              {isStopwatchRunning ? 'ENTRENAMIENTO ACTIVO' : 'CRONÓMETRO DETENIDO'}
+            <div className="text-xs text-[#00E5FF] font-mono mt-2 uppercase">
+              {isStopwatchRunning ? 'Cronómetro activo' : 'Detenido'}
             </div>
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-1">
             <button
+              type="button"
               onClick={() => setIsStopwatchRunning(!isStopwatchRunning)}
-              className="flex-1 py-3.5 px-4 rounded-2xl bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-[0_0_15px_rgba(204,255,0,0.3)] active:scale-95 transition-all"
+              className="flex-1 py-3.5 px-4 rounded-2xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0D0221] font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 active:scale-95 transition-all"
             >
               {isStopwatchRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               <span>{isStopwatchRunning ? 'Pausar' : 'Iniciar'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setIsStopwatchRunning(false);
                 setStopwatchTime(0);
               }}
-              className="px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs border border-white/15 transition-all"
+              aria-label="Reiniciar cronómetro"
+              className="px-5 py-3.5 rounded-2xl bg-transparent hover:bg-white/5 text-white font-bold text-xs border border-white/25 transition-all"
             >
               <RotateCcw className="w-4 h-4" />
             </button>

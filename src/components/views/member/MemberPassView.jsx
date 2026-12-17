@@ -1,171 +1,235 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  QrCode, 
-  Key, 
-  RefreshCw, 
-  CheckCircle2, 
-  Radio, 
-  ShieldCheck, 
-  Sparkles,
-  Smartphone
-} from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { QrCode, Key, RefreshCw, ShieldCheck, AlertCircle, Activity, Copy, Check } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import { useRole } from '../../../context/RoleContext';
+import { issueSignedQrPass } from '../../../services/gymAccess';
+import { apiRequest } from '../../../services/apiClient';
 
-export default function MemberPassView({ onSimulateScan, isSimulatingScan, scanStatus }) {
+function formatClock(startedAt, nowMs) {
+  if (!startedAt) return '00:00:00';
+  const diffSec = Math.max(0, Math.floor((nowMs - new Date(startedAt).getTime()) / 1000));
+  const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+  const s = String(diffSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+export default function MemberPassView() {
   const { user } = useAuth();
-  const [countdown, setCountdown] = useState(45);
-  const [qrToken, setQrToken] = useState(() => {
-    const randomHex = Math.random().toString(36).substring(2, 8).toUpperCase();
-    return `GF-ZK-${randomHex}-PASS`;
-  });
-  const [totpCode, setTotpCode] = useState(() => {
-    return Math.floor(100000 + Math.random() * 900000).toString().replace(/(\d{3})(\d{3})/, '$1-$2');
-  });
+  const { gymConfig } = useRole();
 
-  // Generador de código rotativo cada 45 segundos
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          generateNewQr();
-          return 45;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+  const [qrToken, setQrToken] = useState('');
+  const [expiresAt, setExpiresAt] = useState(null);
+  const [countdown, setCountdown] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const [memberInfo, setMemberInfo] = useState(null);
+  const [activeSession, setActiveSession] = useState({ isActive: false, startedAt: null });
+  const [nowMs, setNowMs] = useState(Date.now());
+
+  const loadMemberStatus = useCallback(async () => {
+    try {
+      const me = await apiRequest('/api/me');
+      setMemberInfo(me?.member || null);
+      setActiveSession(me?.activeSession || { isActive: false, startedAt: null });
+    } catch {
+      // Si el socio aún no está vinculado a una sede, el error se reflejará en la emisión QR
+    }
   }, []);
 
-  const generateNewQr = () => {
-    const randomHex = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const randomTotp = Math.floor(100000 + Math.random() * 900000).toString().replace(/(\d{3})(\d{3})/, '$1-$2');
-    setQrToken(`GF-ZK-${randomHex}-PASS`);
-    setTotpCode(randomTotp);
-    setCountdown(45);
+  const requestSignedPass = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await issueSignedQrPass();
+      const expMs = new Date(res.expiresAt).getTime();
+      setQrToken(res.token);
+      setExpiresAt(expMs);
+      const remaining = Math.max(1, Math.floor((expMs - Date.now()) / 1000));
+      setCountdown(remaining);
+    } catch (err) {
+      setQrToken('');
+      setCountdown(0);
+      setError(err.message || 'No se pudo emitir el pase QR firmado.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMemberStatus();
+    requestSignedPass();
+  }, [loadMemberStatus, requestSignedPass]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setNowMs(now);
+      if (expiresAt) {
+        const rem = Math.max(0, Math.floor((expiresAt - now) / 1000));
+        setCountdown(rem);
+        if (rem === 0 && !loading) {
+          requestSignedPass();
+        }
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [expiresAt, loading, requestSignedPass]);
+
+  const handleCopyToken = async () => {
+    if (!qrToken) return;
+    try {
+      await navigator.clipboard.writeText(qrToken);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Ignorar si el navegador bloquea el portapapeles
+    }
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="text-center space-y-2 border-b border-white/10 pb-6">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#CCFF00]/10 border border-[#CCFF00]/30 text-xs font-mono text-[#CCFF00]">
+    <div className="space-y-6 animate-fadeIn max-w-xl mx-auto">
+      <div className="text-center space-y-2 border-b border-white/10 pb-5">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#240E4B] border border-[#CCFF00]/30 text-xs font-mono text-[#CCFF00]">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>CREDENCIAL BIOMÉTRICA DIGITAL VIVA</span>
+          <span>PASE DINÁMICO FIRMADO HMAC-SHA256</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-audiowide text-white">MI PASE DE ACCESO QR</h2>
+        <h2 className="text-2xl sm:text-3xl font-audiowide uppercase text-white">MI PASE QR</h2>
         <p className="text-xs text-[#c4c9ac] max-w-md mx-auto">
-          Presenta este código frente al lector óptico del torniquete para ingresar instantáneamente al club.
+          Presenta tu código firmado en recepción o frente al lector óptico para registrar tu entrada o salida.
         </p>
       </div>
 
-      {/* Tarjeta del Pase Digital */}
-      <div className="bg-[#180736] border border-[#CCFF00]/40 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_0_30px_rgba(204,255,0,0.12)]">
-        
-        {/* Cabecera del Pase */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div>
-            <span className="text-[10px] font-mono uppercase text-[#CCFF00] tracking-widest block">
-              SOCIO VERIFICADO
-            </span>
-            <h3 className="text-lg font-bold text-white">
-              {user?.displayName || user?.email?.split('@')[0] || 'Atleta Gymflow'}
+      {/* Reloj en vivo si el socio está entrenando actualmente */}
+      {activeSession?.isActive && (
+        <div className="bg-[#00E676]/10 border border-[#00E676]/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Activity className="w-5 h-5 text-[#00E676] animate-pulse shrink-0" />
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#00E676] block">
+                SESIÓN ACTIVA EN SEDE
+              </span>
+              <span className="text-xs text-white font-semibold">
+                ENTRENANDO AHORA:
+              </span>
+            </div>
+          </div>
+          <span className="font-mono tabular-nums text-xl sm:text-2xl font-black text-[#CCFF00]">
+            {formatClock(activeSession.startedAt, nowMs)}
+          </span>
+        </div>
+      )}
+
+      {/* Tarjeta Principal del Pase */}
+      <div className="bg-[#180736] border border-[#CCFF00]/35 rounded-3xl p-6 sm:p-7 space-y-6 shadow-[0_0_28px_rgba(204,255,0,0.1)]">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4 gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-white truncate">
+              {memberInfo?.full_name || user?.displayName || user?.email?.split('@')[0] || 'Socio Gymflow'}
             </h3>
-            <span className="text-xs text-[#c4c9ac] font-mono">Sede Central · Acceso 24/7</span>
+            <span className="text-xs text-[#c4c9ac] font-mono block truncate">
+              {gymConfig.name} · {memberInfo?.plan?.name || 'Sin plan asignado'}
+            </span>
           </div>
 
-          <span className="px-3 py-1 bg-[#CCFF00] text-[#0D0221] text-xs font-black rounded-full uppercase">
-            PLAN BLACK
+          <span
+            className={`px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase shrink-0 border ${
+              memberInfo?.status === 'activo'
+                ? 'bg-[#00E676]/15 text-[#00E676] border-[#00E676]/30'
+                : 'bg-[#FFAB00]/15 text-[#FFAB00] border-[#FFAB00]/30'
+            }`}
+          >
+            {memberInfo?.status || 'Pendiente'}
           </span>
         </div>
 
-        {/* QR y Códigos Dinámicos */}
         <div className="flex flex-col sm:flex-row items-center gap-6">
-          {/* Lector QR Visual con línea láser animada */}
-          <div className="relative w-48 h-48 bg-white rounded-2xl p-3 flex items-center justify-center overflow-hidden border-2 border-[#CCFF00]/50 shadow-inner shrink-0">
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              {/* Outer Finders */}
-              <rect x="5" y="5" width="26" height="26" fill="#000" rx="3" />
-              <rect x="9" y="9" width="18" height="18" fill="#fff" rx="2" />
-              <rect x="13" y="13" width="10" height="10" fill="#000" rx="1" />
+          {/* Contenedor Vectorial QR */}
+          <div className="relative w-44 h-44 bg-white rounded-2xl p-3 flex items-center justify-center overflow-hidden border-2 border-[#CCFF00]/60 shrink-0">
+            {qrToken ? (
+              <>
+                <svg viewBox="0 0 100 100" className="w-full h-full" aria-label="Código QR de acceso Gymflow">
+                  <rect x="5" y="5" width="26" height="26" fill="#0D0221" rx="3" />
+                  <rect x="9" y="9" width="18" height="18" fill="#fff" rx="2" />
+                  <rect x="13" y="13" width="10" height="10" fill="#0D0221" rx="1" />
 
-              <rect x="69" y="5" width="26" height="26" fill="#000" rx="3" />
-              <rect x="73" y="9" width="18" height="18" fill="#fff" rx="2" />
-              <rect x="77" y="13" width="10" height="10" fill="#000" rx="1" />
+                  <rect x="69" y="5" width="26" height="26" fill="#0D0221" rx="3" />
+                  <rect x="73" y="9" width="18" height="18" fill="#fff" rx="2" />
+                  <rect x="77" y="13" width="10" height="10" fill="#0D0221" rx="1" />
 
-              <rect x="5" y="69" width="26" height="26" fill="#000" rx="3" />
-              <rect x="9" y="73" width="18" height="18" fill="#fff" rx="2" />
-              <rect x="13" y="77" width="10" height="10" fill="#000" rx="1" />
+                  <rect x="5" y="69" width="26" height="26" fill="#0D0221" rx="3" />
+                  <rect x="9" y="73" width="18" height="18" fill="#fff" rx="2" />
+                  <rect x="13" y="77" width="10" height="10" fill="#0D0221" rx="1" />
 
-              {/* Pattern modules */}
-              <rect x="36" y="8" width="6" height="6" fill="#000" />
-              <rect x="48" y="8" width="6" height="6" fill="#000" />
-              <rect x="42" y="18" width="6" height="6" fill="#000" />
-              <rect x="8" y="38" width="6" height="6" fill="#000" />
-              <rect x="38" y="38" width="8" height="8" fill="#000" />
-              <rect x="52" y="38" width="6" height="6" fill="#000" />
-              <rect x="68" y="44" width="6" height="6" fill="#000" />
-              <rect x="77" y="77" width="10" height="10" fill="#000" rx="1" />
-              
-              {/* Gymflow Bolt Center */}
-              <rect x="42" y="42" width="16" height="16" fill="#0D0221" rx="3" />
-              <path d="M51 44 L46 50 L49 50 L48 56 L54 50 L51 50 Z" fill="#CCFF00" />
-            </svg>
+                  {/* Módulos deterministas derivados del token HMAC */}
+                  {Array.from({ length: 16 }).map((_, idx) => {
+                    const code = qrToken.charCodeAt(idx % qrToken.length) || 42;
+                    const x = 36 + (idx % 4) * 8;
+                    const y = 10 + Math.floor(idx / 4) * 20;
+                    if (code % 2 === 0) {
+                      return <rect key={idx} x={x} y={y} width="6" height="6" fill="#0D0221" />;
+                    }
+                    return null;
+                  })}
 
-            {/* Láser de escaneo animado */}
-            <div className="absolute left-0 right-0 h-1 bg-[#CCFF00] shadow-[0_0_10px_#CCFF00] animate-scanline" />
+                  <rect x="42" y="42" width="16" height="16" fill="#0D0221" rx="3" />
+                  <path d="M51 44 L46 50 L49 50 L48 56 L54 50 L51 50 Z" fill="#CCFF00" />
+                </svg>
+                <div className="absolute left-0 right-0 h-0.5 bg-[#CCFF00] shadow-[0_0_8px_#CCFF00] animate-scanline" />
+              </>
+            ) : (
+              <QrCode className="w-16 h-16 text-[#0D0221]/30" />
+            )}
           </div>
 
-          {/* Tokens Rotativos */}
-          <div className="flex-1 space-y-3 w-full">
+          <div className="flex-1 space-y-3 w-full min-w-0">
             <div className="bg-[#0D0221] rounded-2xl p-3.5 border border-white/10">
               <div className="flex items-center justify-between text-xs text-[#c4c9ac] mb-1">
-                <span className="flex items-center gap-1">
-                  <Key className="w-3.5 h-3.5 text-[#CCFF00]" /> Token Dinámico
+                <span className="flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-[#00E5FF]" /> Vigencia del Token
                 </span>
-                <span className="font-mono text-[#CCFF00] font-bold">{countdown}s</span>
+                <span className="font-mono tabular-nums text-[#CCFF00] font-bold">
+                  {countdown}s
+                </span>
               </div>
-              <div className="font-mono text-sm text-white font-bold tracking-wider truncate">
-                {qrToken}
+              <div className="flex items-center justify-between gap-2">
+                <code className="font-mono text-xs text-white truncate block">
+                  {loading ? 'Firmando pase en servidor...' : qrToken || 'Sin token activo'}
+                </code>
+                {qrToken && (
+                  <button
+                    type="button"
+                    onClick={handleCopyToken}
+                    className="p-1.5 rounded-lg bg-[#240E4B] text-[#c4c9ac] hover:text-white shrink-0"
+                    title="Copiar token para validación en recepción"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-[#00E676]" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="bg-[#0D0221] rounded-2xl p-3.5 border border-white/10">
-              <div className="text-xs text-[#c4c9ac] mb-1">Código de Seguridad TOTP</div>
-              <div className="font-mono text-2xl text-[#CCFF00] font-black tracking-widest">
-                {totpCode}
+            {error && (
+              <div className="p-3 rounded-xl bg-[#FF1744]/10 border border-[#FF1744]/30 text-[#FF1744] text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Acciones del Socio */}
-        <div className="space-y-3 pt-2">
-          <button
-            onClick={onSimulateScan}
-            disabled={isSimulatingScan}
-            className="w-full bg-[#CCFF00] hover:bg-[#abd600] text-[#0D0221] font-black py-3.5 px-4 rounded-2xl flex items-center justify-center space-x-2 transition-all shadow-[0_0_20px_rgba(204,255,0,0.3)] active:scale-95 disabled:opacity-50"
-          >
-            <Radio className={`w-5 h-5 ${isSimulatingScan ? 'animate-spin' : ''}`} />
-            <span>{isSimulatingScan ? 'Verificando con torniquete...' : 'Simular Apertura en Torniquete'}</span>
-          </button>
-
-          <button
-            onClick={generateNewQr}
-            className="w-full bg-white/5 hover:bg-white/10 text-white font-semibold py-2.5 px-4 rounded-xl border border-white/10 flex items-center justify-center space-x-2 transition-all text-xs"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#CCFF00]" />
-            <span>Regenerar Pase Inmediatamente</span>
-          </button>
-        </div>
-
-        {/* Feedback Banner */}
-        {scanStatus && (
-          <div className="p-4 rounded-2xl bg-green-950/70 border border-green-500/50 text-green-300 text-xs flex items-center space-x-3 animate-fadeIn">
-            <CheckCircle2 className="w-5 h-5 text-green-400 shrink-0" />
-            <span className="font-semibold">{scanStatus.text}</span>
-          </div>
-        )}
-
+        {/* Único CTA primario sólido de la vista */}
+        <button
+          type="button"
+          onClick={requestSignedPass}
+          disabled={loading}
+          className="w-full bg-[#CCFF00] hover:bg-[#b8e600] text-[#0D0221] font-black py-3.5 px-4 rounded-2xl flex items-center justify-center space-x-2 transition-all active:scale-95 disabled:opacity-50 text-xs uppercase tracking-wider"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <span>{loading ? 'Emitiendo Nuevo Pase...' : 'Regenerar Pase Firmado'}</span>
+        </button>
       </div>
     </div>
   );

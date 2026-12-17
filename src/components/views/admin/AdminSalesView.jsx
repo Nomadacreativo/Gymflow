@@ -1,104 +1,150 @@
-import React from 'react';
-import { 
-  DollarSign, 
-  TrendingUp, 
-  Calendar, 
-  ArrowUpRight, 
-  Download, 
-  ShoppingBag, 
-  Receipt,
-  CreditCard
-} from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { DollarSign, RefreshCw, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { apiRequest } from '../../../services/apiClient';
 
 export default function AdminSalesView() {
-  const transactions = [
-    { id: 'TX-9481', concept: 'Renovación Plan Black Anual', user: 'Carlos Silva', method: 'Tarjeta Crédito', amount: '$45.00', status: 'Liquidado', time: 'Hoy 17:40' },
-    { id: 'TX-9480', concept: 'Pase de Día + Bebida Isotónica', user: 'Marcos Pérez', method: 'Efectivo / Caja', amount: '$15.50', status: 'Liquidado', time: 'Hoy 16:15' },
-    { id: 'TX-9479', concept: 'Proteína Whey Isolate 2kg', user: 'Valeria Gómez', method: 'Tarjeta Débito', amount: '$68.00', status: 'Liquidado', time: 'Hoy 14:20' },
-    { id: 'TX-9478', concept: 'Inscripción Plan VIP Mensual', user: 'Esteban Morales', method: 'Transferencia Directa', amount: '$55.00', status: 'Liquidado', time: 'Hoy 11:05' },
-    { id: 'TX-9477', concept: 'Pack 5 Sesiones Entrenador Personal', user: 'Camila Torres', method: 'Tarjeta Crédito', amount: '$120.00', status: 'Liquidado', time: 'Ayer 19:30' },
-  ];
+  const [payments, setPayments] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 1 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadPayments = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest('/api/payments', { query: { page, limit: 20 } });
+      setPayments(res.data || []);
+      setPagination(res.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 });
+    } catch (err) {
+      setError(err.message || 'No se pudo cargar el historial de pagos.');
+    } finally {
+      setLoading(false);
+    }
+  }, [page]);
+
+  useEffect(() => {
+    loadPayments();
+  }, [loadPayments]);
+
+  const pageTotal = payments.reduce((sum, p) => sum + (p.amount_cents || 0), 0) / 100;
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-audiowide text-white">VENTAS & FLUJO FINANCIERO</h2>
-          <p className="text-xs text-[#c4c9ac] mt-1">
-            Libro diario de ingresos, cobros en mostrador, pagos recurrentes y facturación electrónica.
-          </p>
+          <span className="text-[11px] font-mono uppercase text-[#00E5FF] tracking-wider">
+            EXCLUSIVO SUPERADMIN · AUDITORÍA FINANCIERA
+          </span>
+          <h2 className="text-2xl font-audiowide uppercase text-white mt-1">PAGOS Y FACTURACIÓN</h2>
         </div>
 
-        <button className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold border border-white/15 flex items-center space-x-2 transition-all">
-          <Download className="w-4 h-4 text-[#CCFF00]" />
-          <span>Exportar Informe Contable (CSV)</span>
+        <button
+          type="button"
+          onClick={loadPayments}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-transparent border border-white/20 hover:bg-white/5 text-xs font-semibold text-white"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 text-[#CCFF00] ${loading ? 'animate-spin' : ''}`} />
+          <span>Actualizar</span>
         </button>
       </div>
 
-      {/* Tarjetas de Resumen Financiero */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#180736] border border-white/10 rounded-2xl p-5 space-y-1">
-          <span className="text-xs font-mono text-[#c4c9ac] uppercase">Ingresos de Hoy</span>
-          <div className="text-3xl font-audiowide text-[#CCFF00]">$1,280.50</div>
-          <span className="text-[11px] text-[#00E676] font-mono flex items-center">
-            <ArrowUpRight className="w-3 h-3 mr-0.5" />
-            +8.3% vs. mismo día semana pasada
-          </span>
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-[#FF1744]/10 border border-[#FF1744]/35 text-[#FF1744] text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
 
-        <div className="bg-[#180736] border border-white/10 rounded-2xl p-5 space-y-1">
-          <span className="text-xs font-mono text-[#c4c9ac] uppercase">Cobros del Mes</span>
-          <div className="text-3xl font-audiowide text-white">$14,850.00</div>
-          <span className="text-[11px] text-[#c4c9ac] font-mono">Meta mensual cumplida en un 94%</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-[#180736] border border-white/10 rounded-2xl p-5">
+          <span className="text-[11px] font-mono uppercase text-[#c4c9ac]">Registros Totales</span>
+          <div className="text-3xl font-mono tabular-nums font-black text-white mt-1">
+            {pagination.total}
+          </div>
         </div>
-
-        <div className="bg-[#180736] border border-white/10 rounded-2xl p-5 space-y-1">
-          <span className="text-xs font-mono text-[#c4c9ac] uppercase">Caja Mostrador / POS</span>
-          <div className="text-3xl font-audiowide text-[#00E5FF]">$342.50</div>
-          <span className="text-[11px] text-[#c4c9ac] font-mono">Turno de recepción actual</span>
+        <div className="bg-[#180736] border border-white/10 rounded-2xl p-5">
+          <span className="text-[11px] font-mono uppercase text-[#c4c9ac]">Subtotal en Página Actual</span>
+          <div className="text-3xl font-mono tabular-nums font-black text-[#CCFF00] mt-1">
+            {pageTotal.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}
+          </div>
         </div>
       </div>
 
-      {/* Tabla de Transacciones */}
       <div className="bg-[#180736] border border-white/10 rounded-3xl overflow-hidden">
-        <div className="p-4 border-b border-white/10 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white flex items-center space-x-2">
-            <Receipt className="w-4 h-4 text-[#CCFF00]" />
-            <span>Últimos Movimientos Registrados</span>
-          </h3>
-          <span className="text-xs font-mono text-[#c4c9ac]">Conexión encriptada SSL</span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-white/10 bg-[#0D0221]/50 text-[11px] font-mono uppercase text-[#c4c9ac]">
-                <th className="py-3 px-4">Referencia</th>
-                <th className="py-3 px-4">Concepto</th>
-                <th className="py-3 px-4">Cliente</th>
-                <th className="py-3 px-4">Método</th>
-                <th className="py-3 px-4">Importe</th>
-                <th className="py-3 px-4 text-right">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {transactions.map((tx) => (
-                <tr key={tx.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3 px-4 font-mono text-[#c4c9ac]">{tx.id}</td>
-                  <td className="py-3 px-4 font-bold text-white">{tx.concept}</td>
-                  <td className="py-3 px-4 text-white">{tx.user}</td>
-                  <td className="py-3 px-4 text-[#c4c9ac]">{tx.method}</td>
-                  <td className="py-3 px-4 font-mono font-bold text-[#CCFF00]">{tx.amount}</td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 font-bold text-[10px] border border-green-500/20">
-                      {tx.status}
-                    </span>
-                  </td>
+        {loading ? (
+          <div className="py-12 flex items-center justify-center gap-2 text-xs text-[#c4c9ac]">
+            <RefreshCw className="w-4 h-4 animate-spin text-[#CCFF00]" />
+            <span>Consultando PostgreSQL...</span>
+          </div>
+        ) : payments.length === 0 ? (
+          <div className="p-10 text-center space-y-2">
+            <DollarSign className="w-9 h-9 text-[#c4c9ac]/50 mx-auto" />
+            <p className="text-sm font-bold text-white">Sin pagos registrados todavía</p>
+            <p className="text-xs text-[#c4c9ac] max-w-md mx-auto">
+              Los cobros realizados desde caja por el personal aparecerán aquí con monto, método y socio.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#240E4B] text-[#c4c9ac] font-mono uppercase text-[10px]">
+                <tr>
+                  <th className="px-5 py-3.5">Socio</th>
+                  <th className="px-5 py-3.5">Concepto</th>
+                  <th className="px-5 py-3.5">Método</th>
+                  <th className="px-5 py-3.5">Monto</th>
+                  <th className="px-5 py-3.5">Fecha</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {payments.map((p) => (
+                  <tr key={p.id} className="hover:bg-white/[0.02]">
+                    <td className="px-5 py-3.5 text-white font-semibold">
+                      {p.member?.full_name || 'Socio'}
+                    </td>
+                    <td className="px-5 py-3.5 text-[#c4c9ac]">{p.concept}</td>
+                    <td className="px-5 py-3.5 font-mono uppercase text-[#00E5FF]">{p.payment_method}</td>
+                    <td className="px-5 py-3.5 font-mono tabular-nums font-bold text-[#CCFF00]">
+                      {(p.amount_cents / 100).toLocaleString('es-MX', {
+                        style: 'currency',
+                        currency: p.currency || 'MXN'
+                      })}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono tabular-nums text-[#c4c9ac]">
+                      {new Date(p.paid_at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="px-5 py-3.5 border-t border-white/10 flex items-center justify-between text-xs font-mono text-[#c4c9ac]">
+          <span className="tabular-nums">
+            Página {pagination.page} de {pagination.totalPages}
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="p-2 rounded-lg border border-white/15 disabled:opacity-40"
+              aria-label="Página anterior"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              disabled={page >= pagination.totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="p-2 rounded-lg border border-white/15 disabled:opacity-40"
+              aria-label="Página siguiente"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

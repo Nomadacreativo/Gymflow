@@ -2,15 +2,76 @@
 <html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0D0221" />
+    <title>Gymflow OS · Gestión Biométrica y Entrenamiento IA</title>
+    <meta
+      name="description"
+      content="Plataforma integral para gimnasios de alto rendimiento: control de acceso biométrico ZKTeco, pase QR dinámico firmado, reloj de entrenamiento en vivo y entrenador nutricional IA."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content="Gymflow OS · Gestión Biométrica y Entrenamiento IA" />
+    <meta
+      property="og:description"
+      content="Administra tu gimnasio, valida accesos QR/ZKTeco en tiempo real y ofrece rutinas personalizadas con Mifflin-St Jeor e IA."
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gymflow - Gestión de Gimnasio de Alto Rendimiento y Control de Acceso</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Lexend:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Audiowide&family=JetBrains+Mono:wght@400;600;700&family=Lexend:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .gf-shell {
+        min-height: 100vh;
+        background-color: #0D0221;
+        color: #eaddff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .gf-shell-brand {
+        font-family: 'Orbitron', 'Audiowide', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: #CCFF00;
+      }
+      .gf-shell-bar {
+        width: 160px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #240E4B;
+        overflow: hidden;
+        position: relative;
+      }
+      .gf-shell-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: #CCFF00;
+        border-radius: 9999px;
+        animation: gfPulseBar 1.1s ease-in-out infinite;
+      }
+      @keyframes gfPulseBar {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(260%); }
+      }
+    </style>
   </head>
-  <body class="bg-[#140039] text-[#eaddff] font-lexend antialiased min-h-screen selection:bg-[#c3f400] selection:text-[#1a0046]">
-    <div id="root"></div>
+  <body class="bg-[#0D0221] text-[#eaddff] font-sans antialiased min-h-screen selection:bg-[#CCFF00] selection:text-[#0D0221]">
+    <div id="root">
+      <div class="gf-shell" role="status" aria-label="Cargando Gymflow OS">
+        <div class="gf-shell-brand">GYMFLOW</div>
+        <div class="gf-shell-bar"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

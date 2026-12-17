@@ -98,10 +98,10 @@ fun GymflowApp(viewModel: GymflowViewModel) {
     val syncLogs by viewModel.syncLogs.collectAsState()
     val occupancy by viewModel.currentOccupancy.collectAsState()
 
-    // Auto-dismiss safeguard for notifications so they never stay stuck
-    LaunchedEffect(uiState.feedbackMessage) {
+    // Auto-dismiss safeguard for notifications so they disappear after 5 seconds
+    LaunchedEffect(uiState.feedbackId, uiState.feedbackMessage) {
         if (uiState.feedbackMessage != null) {
-            delay(3500)
+            delay(5000L)
             viewModel.dismissFeedback()
         }
     }

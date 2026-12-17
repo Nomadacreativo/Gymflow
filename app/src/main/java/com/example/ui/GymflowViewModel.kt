@@ -46,7 +46,8 @@ data class GymflowUiState(
     val showProposedRoutineDialog: Boolean = false,
     val showQrFullscreen: Boolean = false,
     val feedbackMessage: String? = null,
-    val isFeedbackSuccess: Boolean = true
+    val isFeedbackSuccess: Boolean = true,
+    val feedbackId: Long = 0L
 )
 
 class GymflowViewModel(
@@ -72,17 +73,27 @@ class GymflowViewModel(
     val uiState: StateFlow<GymflowUiState> = _uiState.asStateFlow()
 
     private var feedbackJob: Job? = null
+    private var feedbackCounter: Long = 0L
 
     /**
-     * Shows a real-time notification/feedback banner that auto-dismisses cleanly after durationMs.
+     * Shows a real-time notification/feedback banner that auto-dismisses cleanly after durationMs (default 5 seconds).
      * Prevents notifications from staying stuck on screen.
      */
-    fun showFeedback(message: String, isSuccess: Boolean = true, durationMs: Long = 3500L) {
+    fun showFeedback(message: String, isSuccess: Boolean = true, durationMs: Long = 5000L) {
         feedbackJob?.cancel()
-        _uiState.update { it.copy(feedbackMessage = message, isFeedbackSuccess = isSuccess) }
+        val currentId = ++feedbackCounter
+        _uiState.update {
+            it.copy(
+                feedbackMessage = message,
+                isFeedbackSuccess = isSuccess,
+                feedbackId = currentId
+            )
+        }
         feedbackJob = viewModelScope.launch {
             delay(durationMs)
-            _uiState.update { it.copy(feedbackMessage = null) }
+            _uiState.update { state ->
+                if (state.feedbackId == currentId) state.copy(feedbackMessage = null) else state
+            }
         }
     }
 

@@ -1,26 +1,24 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { ROLES, ROLES_CONFIG, USER_NAV_ITEMS } from './roleConstants';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  CreditCard, 
-  DollarSign, 
-  KeyRound, 
-  Dumbbell, 
-  Cpu, 
-  Radio, 
-  UserPlus, 
-  ShoppingCart, 
-  Zap, 
-  QrCode, 
-  Timer, 
-  Sparkles, 
-  TrendingUp, 
-  User, 
-  ShieldCheck 
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { ROLES, ROLES_CONFIG, normalizeRole } from './roleConstants';
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  CreditCard,
+  DollarSign,
+  KeyRound,
+  Cpu,
+  Radio,
+  ShoppingCart,
+  QrCode,
+  Timer,
+  Sparkles,
+  TrendingUp,
+  User,
+  Bot
 } from 'lucide-react';
 import { useAuth } from './AuthContext';
+import { apiRequest } from '../services/apiClient';
 
 export { ROLES, ROLES_CONFIG };
 
@@ -32,25 +30,22 @@ const ICON_MAP = {
   perfil: User,
   panel: LayoutDashboard,
   miembros: Users,
-  calendar: Calendar,
-  suscripciones: CreditCard,
-  ventas: DollarSign,
-  personal: KeyRound,
-  instructores: Dumbbell,
+  planes: CreditCard,
+  pagos: DollarSign,
+  accesos: Radio,
   terminales: Cpu,
-  acceso: Radio,
-  enrolamiento: UserPlus,
-  caja: ShoppingCart,
-  rele: Zap,
+  calendario: Calendar,
+  personal: KeyRound,
+  asistente: Bot,
+  caja: ShoppingCart
 };
 
-// Adjuntar iconos a la configuración
 export const ROLES_CONFIG_WITH_ICONS = Object.fromEntries(
   Object.entries(ROLES_CONFIG).map(([roleKey, roleVal]) => [
     roleKey,
     {
       ...roleVal,
-      navItems: roleVal.navItems.map(item => ({
+      navItems: roleVal.navItems.map((item) => ({
         ...item,
         icon: ICON_MAP[item.id] || User
       }))
@@ -61,69 +56,70 @@ export const ROLES_CONFIG_WITH_ICONS = Object.fromEntries(
 const RoleContext = createContext(null);
 
 export function RoleProvider({ children }) {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
+  const currentRole = normalizeRole(user?.role);
+  const roleConfig = ROLES_CONFIG_WITH_ICONS[currentRole];
 
-  // Comprobar si el usuario actual es administrador autorizado
-  const isAuthorizedAdmin = Boolean(
-    user?.email && (
-      user.email.toLowerCase() === 'inoxone.art@gmail.com' ||
-      user.role === 'Administrador' ||
-      user.email.toLowerCase().startsWith('admin@')
-    )
-  );
+  const [activeView, setActiveView] = useState(roleConfig.defaultView);
+  const [gymConfig, setGymConfig] = useState({
+    id: null,
+    name: 'Sede Gymflow',
+    maxCapacity: 220,
+    activeOccupancy: 0
+  });
 
-  // Por defecto, todos los usuarios están en el "Perfil de usuario" (USER)
-  const [currentRole, setCurrentRole] = useState(ROLES.USER);
-  const [activeView, setActiveView] = useState('pase');
-
-  const [relayFeedback, setRelayFeedback] = useState(null);
-  const [manualRelayActive, setManualRelayActive] = useState(false);
-
-  // Si el usuario cambia o no es admin, forzar Rol USER
+  // Asegurar que la vista activa siempre pertenezca a las rutas permitidas del rol real
   useEffect(() => {
-    if (!isAuthorizedAdmin && currentRole !== ROLES.USER) {
-      setCurrentRole(ROLES.USER);
-      setActiveView('pase');
+    const allowedIds = roleConfig.navItems.map((item) => item.id);
+    if (!allowedIds.includes(activeView)) {
+      setActiveView(roleConfig.defaultView);
     }
-  }, [user, isAuthorizedAdmin, currentRole]);
+  }, [currentRole, roleConfig, activeView]);
 
-  const switchRole = (newRole) => {
-    // Solo permitir cambiar de rol a ADMIN o STAFF si es administrador autorizado
-    if ((newRole === ROLES.ADMIN || newRole === ROLES.STAFF) && !isAuthorizedAdmin) {
-      setCurrentRole(ROLES.USER);
-      setActiveView('pase');
-      return;
+  // Cargar capacidad máxima real de la sede desde gymflow_gyms (fuente única de verdad)
+  const refreshGymConfig = useCallback(async () => {
+    if (!session?.access_token) return;
+    try {
+      const res = await apiRequest('/api/gym/config');
+      if (res?.gym) {
+        setGymConfig({
+          id: res.gym.id,
+          name: res.gym.name || 'Sede Gymflow',
+          maxCapacity: res.gym.max_capacity || 220,
+          activeOccupancy: res.activeOccupancy || 0
+        });
+      }
+    } catch {
+      // Silencioso cuando el entorno aún no tiene sede o API local activa
     }
-    if (!ROLES_CONFIG_WITH_ICONS[newRole]) return;
-    setCurrentRole(newRole);
-    setActiveView(ROLES_CONFIG_WITH_ICONS[newRole].defaultView);
-  };
+  }, [session?.access_token]);
 
-  const triggerManualRelay = () => {
-    setManualRelayActive(true);
-    setRelayFeedback('¡Pulso de apertura enviado al torniquete ZKTeco SpeedGate! (4 segundos)');
-    setTimeout(() => {
-      setManualRelayActive(false);
-      setTimeout(() => setRelayFeedback(null), 3000);
-    }, 4000);
-  };
+  useEffect(() => {
+    refreshGymConfig();
+  }, [refreshGymConfig]);
+
+  const navigateSafe = useCallback(
+    (nextView) => {
+      const allowedIds = roleConfig.navItems.map((item) => item.id);
+      if (allowedIds.includes(nextView)) {
+        setActiveView(nextView);
+      }
+    },
+    [roleConfig]
+  );
 
   return (
     <RoleContext.Provider
       value={{
         currentRole,
-        switchRole,
         activeView,
-        setActiveView,
-        roleConfig: ROLES_CONFIG_WITH_ICONS[currentRole] || ROLES_CONFIG_WITH_ICONS[ROLES.USER],
-        allRoles: ROLES_CONFIG_WITH_ICONS,
-        isAuthorizedAdmin,
-        isUser: currentRole === ROLES.USER,
-        isOwner: currentRole === ROLES.ADMIN,
+        setActiveView: navigateSafe,
+        roleConfig,
+        gymConfig,
+        refreshGymConfig,
+        isSuperadmin: currentRole === ROLES.SUPERADMIN,
         isStaff: currentRole === ROLES.STAFF,
-        triggerManualRelay,
-        manualRelayActive,
-        relayFeedback,
+        isMember: currentRole === ROLES.MEMBER
       }}
     >
       {children}
@@ -134,7 +130,7 @@ export function RoleProvider({ children }) {
 export function useRole() {
   const context = useContext(RoleContext);
   if (!context) {
-    throw new Error('useRole debe utilizarse dentro de un RoleProvider');
+    throw new Error('useRole debe utilizarse dentro de RoleProvider');
   }
   return context;
 }

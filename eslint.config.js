@@ -42,6 +42,10 @@ export default [
         TextDecoder: 'readonly',
         btoa: 'readonly',
         atob: 'readonly',
+        Buffer: 'readonly',
+        __dirname: 'readonly',
+        Map: 'readonly',
+        Set: 'readonly',
       },
     },
     rules: {
@@ -51,6 +55,6 @@ export default [
     },
   },
   {
-    ignores: ['dist/**', 'node_modules/**', '.build-outputs/**', 'coverage/**', 'test/**', 'build/**'],
+    ignores: ['dist/**', 'node_modules/**', '.build-outputs/**', 'coverage/**', 'test/**', 'build/**', 'app/**', '.gradle/**'],
   },
 ];
